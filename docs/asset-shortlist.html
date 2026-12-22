@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AFTER THE FALL — Asset shortlist (for approval)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --void:#101b22; --teal:#174451; --steel:#456c78; --amber:#c18d4f; --dust:#d8d0bd; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--void); color:var(--dust); font:15px/1.5 system-ui, sans-serif; padding:28px; }
+  h1 { font-size:22px; letter-spacing:.06em; margin:0 0 4px; }
+  h2 { font-size:17px; letter-spacing:.08em; text-transform:uppercase; color:var(--amber); margin:34px 0 6px; border-top:1px solid var(--teal); padding-top:18px; }
+  p.note { max-width:980px; color:#b9b3a3; margin:4px 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; }
+  .card { background:#14242c; border:1px solid var(--teal); border-radius:6px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.pick { border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset; }
+  .card.alt { opacity:.82; }
+  .card img { width:100%; aspect-ratio:4/3; object-fit:contain; background:#1c303a; display:block; }
+  .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; }
+  .name { font-weight:600; font-size:15px; }
+  .badge { display:inline-block; font-size:11px; letter-spacing:.06em; padding:1px 6px; border-radius:3px; margin-right:4px; }
+  .b-pick { background:var(--amber); color:var(--void); }
+  .b-cc0 { background:var(--teal); color:var(--dust); }
+  .b-ccby { background:#5a4a2a; color:var(--dust); }
+  .b-custom { background:#5a2a2a; color:var(--dust); }
+  .meta { font:12px/1.45 ui-monospace, monospace; color:#9fb5bb; }
+  .why { font-size:13px; }
+  a { color:#8fc3cf; }
+</style>
+</head>
+<body>
+<h1>AFTER THE FALL — asset shortlist for Dead City</h1>
+<p class="note">For approval only: nothing has been downloaded or imported. Previews load from each source's own CDN. Amber outline = recommended pick. Sizes are the exact source files (from the source's API or an HTTP HEAD request). What ships on the website is far smaller after the glTF Transform pass (WebP textures, meshopt, decimation); the Dead City budget stays ≤ 8 MB in total.</p>
+<p class="note">Cel-anime rule (concept B): models are re-shaded in Blender with flat toon materials from our palette plus ink outlines. Photo textures are never shown raw: they're used at 1K as low-contrast grime and edge-wear masks multiplied into flat colours, and the asphalt normal map feeds the wet-street sheen on the desktop tier only.</p>
+
+<h2>1 · Rigged character base for THE ENGINEER</h2>
+<p class="note">All Quaternius, CC0, low-poly with flat colours (ideal for toon shading). Each Poly Pizza model is a single GLB with its own skeleton and animation clips (Quaternius' Ultimate Modular Men pack ships 24 clips; I'll confirm a Walk clip is in the file before using it, and fall back to the Universal Animation Library if not). We then add the long coat, hair, belt and bag ourselves.</p>
+<div class="grid">
+  <div class="card pick"><img src="https://static.poly.pizza/3a5f3056-ffe6-42eb-bd52-122afcbd22b2.jpg" alt="Worker character preview">
+    <div class="body"><div class="name">Worker — Quaternius</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 1.34 MB · 3,350 tris · rigged + animated<br><a href="https://poly.pizza/m/Yg2bQZO6Hj">poly.pizza/m/Yg2bQZO6Hj</a></div>
+    <div class="why">Grounded adult proportions and work clothes read as "engineer". Hard hat gets swapped for our hair; jacket becomes the long coat.</div></div></div>
+  <div class="card"><img src="https://static.poly.pizza/bbe369ee-a686-42c7-adad-14356f5f2f15.jpg" alt="Adventurer character preview">
+    <div class="body"><div class="name">Adventurer — Quaternius</div>
+    <div><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 1.94 MB · 3,388 tris · rigged + animated<br><a href="https://poly.pizza/m/5EGWBMpuXq">poly.pizza/m/5EGWBMpuXq</a></div>
+    <div class="why">Already has a traveller's silhouette (pack, layered clothes), close to a survivor walking the ruins.</div></div></div>
+  <div class="card"><img src="https://static.poly.pizza/3746be88-6799-4817-929b-6bc067c47caa.jpg" alt="Man character preview">
+    <div class="body"><div class="name">Man — Quaternius</div>
+    <div><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 493 KB · 1,216 tris · rigged + animated<br><a href="https://poly.pizza/m/HMnuH5geEG">poly.pizza/m/HMnuH5geEG</a></div>
+    <div class="why">Lightest clean base: plain body that takes our own coat and gear without fighting existing clothing.</div></div></div>
+  <div class="card"><img src="https://static.poly.pizza/e56f23b5-3270-406f-8924-f77cad980c43.jpg" alt="Punk character preview">
+    <div class="body"><div class="name">Punk — Quaternius</div>
+    <div><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 1.37 MB · 3,530 tris · rigged + animated<br><a href="https://poly.pizza/m/BTALZymknF">poly.pizza/m/BTALZymknF</a></div>
+    <div class="why">Jacket and spiky hair already lean toward a 90s anime street look.</div></div></div>
+  <div class="card alt"><img src="https://img.itch.zone/aW1nLzIyODM0MjYxLnBuZw==/original/kjZoyv.png" alt="Universal Base Characters cover">
+    <div class="body"><div class="name">Universal Base Characters [Standard] + Universal Animation Library [Standard] — Quaternius</div>
+    <div><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">ZIP 122 MB + ZIP 15 MB · ~13k tris · humanoid rig, 45 clips<br><a href="https://quaternius.itch.io/universal-base-characters">itch.io/universal-base-characters</a> · <a href="https://quaternius.itch.io/universal-animation-library">itch.io/universal-animation-library</a></div>
+    <div class="why">Most realistic anime-ready proportions, but heavy downloads, more polygons and needs animation retargeting. Free tier ($0 on itch.io's name-your-price). Higher-quality alternative.</div></div></div>
+</div>
+
+<h2>2 · Abandoned vehicles (pick 3–5)</h2>
+<p class="note">There are no CC0 Japanese kei trucks or buses on Poly Haven or Poly Pizza. The CC0 picks below are boxy enough to read as 90s Japanese city traffic once re-coloured (taxi in faded two-tone, dented, glass blacked out, tyres flat, dust and rust masks). Bus and van are CC-BY 3.0 (credit on /credits).</p>
+<div class="grid">
+  <div class="card pick"><img src="https://cdn.polyhaven.com/asset_img/thumbs/covered_car.png?width=400&height=300" alt="Covered car preview">
+    <div class="body"><div class="name">Covered Car — Poly Haven (MP)</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1K glTF 2.35 MB · 4.38 m long<br><a href="https://polyhaven.com/a/covered_car">polyhaven.com/a/covered_car</a></div>
+    <div class="why">A car left under a dusty tarp: instant "life stopped" storytelling. Its folds take toon banding well; textures get replaced by flat tones.</div></div></div>
+  <div class="card pick"><img src="https://static.poly.pizza/3622a7bf-f213-44c8-8949-c1bdd1e961a9.jpg" alt="Taxi preview">
+    <div class="body"><div class="name">Taxi — Quaternius</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 181 KB · 2,426 tris<br><a href="https://poly.pizza/m/x43lOScTpN">poly.pizza/m/x43lOScTpN</a></div>
+    <div class="why">Boxy sedan + roof lamp: re-coloured two-tone it reads as a Japanese 90s taxi, the most iconic street wreck.</div></div></div>
+  <div class="card pick"><img src="https://static.poly.pizza/f4b28921-b45e-4653-b54c-c3976e4ea0fe.jpg" alt="Truck preview">
+    <div class="body"><div class="name">Truck — Quaternius</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 327 KB · 5,546 tris<br><a href="https://poly.pizza/m/cXw6oiFtZ8">poly.pizza/m/cXw6oiFtZ8</a></div>
+    <div class="why">Cab-over box truck silhouette, close to Japanese delivery trucks; a big shape to break up the street depth.</div></div></div>
+  <div class="card pick"><img src="https://static.poly.pizza/59a67a6c-490e-472e-bae6-5a4d2541f1c7.jpg" alt="Car preview">
+    <div class="body"><div class="name">Car — Quaternius</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 165 KB · 2,102 tris<br><a href="https://poly.pizza/m/Cz6yDaUcM9">poly.pizza/m/Cz6yDaUcM9</a></div>
+    <div class="why">Plain 90s-style four-door sedan; reused 2–3× with different colours and damage as parked wrecks.</div></div></div>
+  <div class="card"><img src="https://static.poly.pizza/4e925a01-dbb8-4aab-848b-221306b835ea.jpg" alt="Pickup truck preview">
+    <div class="body"><div class="name">Pickup Truck — Quaternius</div>
+    <div><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 273 KB · 4,160 tris<br><a href="https://poly.pizza/m/qn4grQgHm8">poly.pizza/m/qn4grQgHm8</a></div>
+    <div class="why">American-style pickup; would need shortening in Blender to suggest a kei truck. Optional.</div></div></div>
+  <div class="card"><img src="https://static.poly.pizza/e5fbf2ee-5c9e-47d5-8ab6-80cacd463baa.jpg" alt="SUV preview">
+    <div class="body"><div class="name">SUV — Quaternius</div>
+    <div><span class="badge b-cc0">CC0 1.0</span></div>
+    <div class="meta">GLB 182 KB · 2,444 tris<br><a href="https://poly.pizza/m/xsMtZhBkxL">poly.pizza/m/xsMtZhBkxL</a></div>
+    <div class="why">Tall boxy shape similar to 90s Japanese 4×4s.</div></div></div>
+  <div class="card"><img src="https://static.poly.pizza/635a02b7-4260-42a5-bd52-987511d6e3e0.jpg" alt="Bus preview">
+    <div class="body"><div class="name">Bus — Poly by Google</div>
+    <div><span class="badge b-ccby">CC-BY 3.0</span></div>
+    <div class="meta">GLB 46 KB · 2,226 tris<br><a href="https://poly.pizza/m/4CPpvEmrMoF">poly.pizza/m/4CPpvEmrMoF</a></div>
+    <div class="why">City bus to replace our proxy; needs a credit line on /credits.</div></div></div>
+  <div class="card"><img src="https://static.poly.pizza/43472d7d-283d-48be-991e-698440dea10f.jpg" alt="Van preview">
+    <div class="body"><div class="name">Estate wagon ("Van") — Poly by Google</div>
+    <div><span class="badge b-ccby">CC-BY 3.0</span></div>
+    <div class="meta">GLB 44 KB · 1,946 tris<br><a href="https://poly.pizza/m/aT_24cDaW1a">poly.pizza/m/aT_24cDaW1a</a></div>
+    <div class="why">Listed as "Van" but it's a boxy 80s estate wagon. Common in Japanese streets of the era; needs a credit line.</div></div></div>
+  <div class="card alt"><img src="https://cdn.threejsassets.com/thumbnails/kei-truck-01.png" alt="Kei truck preview">
+    <div class="body"><div class="name">Kei Truck 01 / Japan City Bus 01 — threejsassets.com</div>
+    <div><span class="badge b-custom">CUSTOM LICENCE</span></div>
+    <div class="meta">GLB 41 KiB (8.4k tris) / 59 KiB (11.5k tris)<br><a href="https://threejsassets.com/assets/kei-truck-01">kei-truck-01</a> · <a href="https://threejsassets.com/license">licence</a></div>
+    <div class="why">Most authentically Japanese, but not CC0: the licence forbids making files "available as standalone files", and websites serve GLBs to browsers. Not recommended.</div></div></div>
+</div>
+
+<h2>3 · Textures — concrete, asphalt, rust, weathered metal (Poly Haven, CC0, 1K)</h2>
+<p class="note">Size = 1K JPG diffuse + normal + roughness, as downloaded. Each becomes a ≤ 1K WebP (often diffuse only) in the shipped GLB.</p>
+<div class="grid">
+  <div class="card pick"><img src="https://cdn.polyhaven.com/asset_img/thumbs/concrete_wall_008.png?width=400&height=300" alt="Concrete wall 008 preview">
+    <div class="body"><div class="name">Concrete Wall 008</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1.46 MB · tile 2.71 m<br><a href="https://polyhaven.com/a/concrete_wall_008">polyhaven.com/a/concrete_wall_008</a></div>
+    <div class="why">Even, low-noise concrete with panel seams and bolt holes; survives toon flattening without turning to noise.</div></div></div>
+  <div class="card"><img src="https://cdn.polyhaven.com/asset_img/thumbs/concrete_wall_007.png?width=400&height=300" alt="Concrete wall 007 preview">
+    <div class="body"><div class="name">Concrete Wall 007</div>
+    <div><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1.82 MB · tile 2.16 m<br><a href="https://polyhaven.com/a/concrete_wall_007">polyhaven.com/a/concrete_wall_007</a></div>
+    <div class="why">Rougher, patched formboard concrete for the overpass and shaft.</div></div></div>
+  <div class="card pick"><img src="https://cdn.polyhaven.com/asset_img/thumbs/asphalt_02.png?width=400&height=300" alt="Asphalt 02 preview">
+    <div class="body"><div class="name">Asphalt 02</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">2.52 MB · tile 3 m<br><a href="https://polyhaven.com/a/asphalt_02">polyhaven.com/a/asphalt_02</a></div>
+    <div class="why">Dark cracked asphalt; the cracks give the wet-street reflections something to break across.</div></div></div>
+  <div class="card"><img src="https://cdn.polyhaven.com/asset_img/thumbs/road_damaged_2.png?width=400&height=300" alt="Road damaged 2 preview">
+    <div class="body"><div class="name">Road Damaged 2</div>
+    <div><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">2.58 MB · tile 2.2 m<br><a href="https://polyhaven.com/a/road_damaged_2">polyhaven.com/a/road_damaged_2</a></div>
+    <div class="why">Pothole scars for decals around the machine's tracks.</div></div></div>
+  <div class="card pick"><img src="https://cdn.polyhaven.com/asset_img/thumbs/rusty_metal_grid.png?width=400&height=300" alt="Rusty metal grid preview">
+    <div class="body"><div class="name">Rusty Metal Grid</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1.76 MB · tile 1.8 m<br><a href="https://polyhaven.com/a/rusty_metal_grid">polyhaven.com/a/rusty_metal_grid</a></div>
+    <div class="why">Faded teal paint with rust streaks, right on our palette: wear mask for the machine's armour.</div></div></div>
+  <div class="card pick"><img src="https://cdn.polyhaven.com/asset_img/thumbs/rusted_shutter.png?width=400&height=300" alt="Rusted shutter preview">
+    <div class="body"><div class="name">Rusted Shutter</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">2.66 MB · tile 1.8 m<br><a href="https://polyhaven.com/a/rusted_shutter">polyhaven.com/a/rusted_shutter</a></div>
+    <div class="why">Ridged roll-down shutter: exactly the closed shopfronts lining the street in concept B.</div></div></div>
+  <div class="card pick"><img src="https://cdn.polyhaven.com/asset_img/thumbs/rusty_metal_02.png?width=400&height=300" alt="Rusty metal 02 preview">
+    <div class="body"><div class="name">Rusty Metal 02</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1.10 MB · tile 1 m<br><a href="https://polyhaven.com/a/rusty_metal_02">polyhaven.com/a/rusty_metal_02</a></div>
+    <div class="why">Light speckled rust on painted metal: subtle weathering for vehicles, poles and signal heads.</div></div></div>
+  <div class="card"><img src="https://cdn.polyhaven.com/asset_img/thumbs/metal_plate_02.png?width=400&height=300" alt="Metal plate 02 preview">
+    <div class="body"><div class="name">Metal Plate 02</div>
+    <div><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1.72 MB · tile 2 m<br><a href="https://polyhaven.com/a/metal_plate_02">polyhaven.com/a/metal_plate_02</a></div>
+    <div class="why">Dark riveted steel plating: alternative wear for the machine's hull.</div></div></div>
+</div>
+
+<h2>4 · Night-sky HDRI (Poly Haven, CC0)</h2>
+<p class="note">Used in Blender only, for look-dev lighting and bakes; not shipped to the website (the web sky is our teal fog). 1K is enough for lighting.</p>
+<div class="grid">
+  <div class="card pick"><img src="https://cdn.polyhaven.com/asset_img/thumbs/kloppenheim_07_puresky.png?width=400&height=300" alt="Kloppenheim 07 pure sky preview">
+    <div class="body"><div class="name">Kloppenheim 07 (Pure Sky)</div>
+    <div><span class="badge b-pick">RECOMMENDED</span><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1K HDR 1.28 MB (2K 5.0 MB)<br><a href="https://polyhaven.com/a/kloppenheim_07_puresky">polyhaven.com/a/kloppenheim_07_puresky</a></div>
+    <div class="why">Overcast, low-contrast night with soft moonlight breaks: a cool, even fill that won't fight the teal palette or the amber practicals.</div></div></div>
+  <div class="card"><img src="https://cdn.polyhaven.com/asset_img/thumbs/rathaus.png?width=400&height=300" alt="Rathaus preview">
+    <div class="body"><div class="name">Rathaus</div>
+    <div><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1K HDR 1.70 MB<br><a href="https://polyhaven.com/a/rathaus">polyhaven.com/a/rathaus</a></div>
+    <div class="why">Overcast city night with wet paving and warm lamps: good reference for wet-street reflections.</div></div></div>
+  <div class="card"><img src="https://cdn.polyhaven.com/asset_img/thumbs/hansaplatz.png?width=400&height=300" alt="Hansaplatz preview">
+    <div class="body"><div class="name">Hansaplatz</div>
+    <div><span class="badge b-cc0">CC0</span></div>
+    <div class="meta">1K HDR 1.73 MB<br><a href="https://polyhaven.com/a/hansaplatz">polyhaven.com/a/hansaplatz</a></div>
+    <div class="why">Clear urban night, high contrast streetlights; stronger and warmer than concept B.</div></div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,199 @@
+/*
+ * Story overlays (M2). Above <main> (z 1), below the nav (z 50). Positions and fades come from the canvas
+ * (fx/hud-sync.tsx) through inline transforms and CSS variables; nothing here animates layout.
+ */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-mono);
+}
+:global(html[data-offscreen='true']) .hud,
+:global(html[data-world='fallback']) .hud { display: none; }
+
+/* ---------- Opening: amber pulse ---------- */
+.flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 62%),
+    rgb(255 226 182 / .95) 0%, rgb(240 180 106 / .6) 10%, rgb(193 141 79 / .22) 34%, transparent 66%);
+  mix-blend-mode: screen;
+}
+
+/* ---------- Opening: scanner reticle on the Engineer ---------- */
+.reticle {
+  --c: var(--amber-glow);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  will-change: transform;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1.5px 14px no-repeat;
+  filter: drop-shadow(0 0 4px var(--amber));
+}
+.reticle[data-on='true'] { display: block; }
+.reticle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--amber);
+  animation: sweep .7s linear infinite;
+}
+.reticleLabel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  font-size: .6rem;
+  letter-spacing: .18em;
+  white-space: nowrap;
+  color: var(--amber-glow);
+  text-shadow: 0 0 6px var(--void-deep);
+  animation: blink 0.8s steps(2, jump-none) infinite;
+}
+
+/* ---------- Dead City: the machine scans the visitor ---------- */
+.wake { position: absolute; inset: 0; display: none; }
+.wake[data-on='true'] { display: block; }
+.wake::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 14vmin rgb(193 92 44 / calc(var(--detected, 0) * .55));
+}
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9vh;
+  height: 18vh;
+  opacity: var(--band, 0);
+  transform: translate3d(0, calc(var(--scan, 0) * 100vh), 0);
+  background: linear-gradient(180deg,
+    transparent 0%, rgb(240 180 106 / .08) 38%, rgb(240 180 106 / .55) 49.5%, rgb(255 226 182 / .95) 50%,
+    rgb(240 180 106 / .55) 50.5%, rgb(240 180 106 / .08) 62%, transparent 100%);
+  mix-blend-mode: screen;
+}
+.wakeCard {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gutter));
+  padding: .8rem 1.2rem .9rem;
+  opacity: var(--detected, 0);
+  transform: translate(-50%, -50%) scale(calc(.96 + var(--detected, 0) * .04));
+  border: 1px solid var(--amber);
+  background: color-mix(in oklab, var(--void-deep) 78%, transparent);
+  text-align: center;
+  box-shadow: 0 0 24px color-mix(in oklab, var(--amber) 35%, transparent);
+}
+.wakeUnit { font-size: .62rem; letter-spacing: .22em; color: var(--dust); }
+.wakeAlert {
+  margin-top: .35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3.4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.05;
+  color: #f6c487;
+  text-shadow: 0 0 14px var(--amber);
+  animation: blink 1.1s steps(2, jump-none) infinite;
+}
+.wakeTag { margin-top: .4rem; font-size: .55rem; letter-spacing: .2em; color: var(--ink-dim); }
+
+/* ---------- Machine view: detection boxes and the feed frame ---------- */
+.vision { position: absolute; inset: 0; display: none; opacity: var(--vision, 0); }
+.vision[data-on='true'] { display: block; }
+.frame {
+  position: absolute;
+  inset: calc(var(--nav-h) + .4rem) var(--gutter) 1.2rem;
+  --c: rgb(240 180 106 / .8);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 26px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px 26px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 26px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px 26px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 26px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 26px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 26px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 26px no-repeat;
+}
+.visionHead {
+  position: absolute;
+  top: calc(var(--nav-h) + 1rem);
+  left: calc(var(--gutter) + 1rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .9rem;
+  font-size: .64rem;
+  letter-spacing: .2em;
+  color: var(--amber-glow);
+}
+.visionTag { color: var(--ink-dim); }
+.rec {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #e0673a;
+  box-shadow: 0 0 8px #e0673a;
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+.visionLost {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100vw - 2 * var(--gutter));
+  padding: .5rem .9rem;
+  opacity: var(--lost, 0);
+  border: 1px solid var(--amber);
+  background: color-mix(in oklab, var(--void-deep) 80%, transparent);
+  font-size: clamp(.7rem, 1.6vw, .95rem);
+  letter-spacing: .2em;
+  text-align: center;
+  color: #f6c487;
+}
+.box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  will-change: transform;
+  border: 1px solid rgb(240 180 106 / .75);
+  box-shadow: inset 0 0 10px rgb(240 180 106 / .18);
+}
+.box[data-on='true'] { display: block; }
+.box[data-box='0'] { border: 1.5px solid #f6c487; box-shadow: inset 0 0 12px rgb(246 196 135 / .3), 0 0 10px rgb(240 180 106 / .35); }
+.boxLabel {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 2px);
+  padding: 1px 5px;
+  font-size: .55rem;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  color: #0a1217;
+  background: rgb(240 180 106 / .88);
+}
+
+@keyframes sweep { from { top: 0; } to { top: 100%; } }
+@keyframes blink { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud { display: none; }
+}

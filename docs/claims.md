@@ -1,0 +1,78 @@
+# Claims ledger
+
+Every fact the site states about Satyam, a project, a metric or a credential, with its source and the hedge the site uses.
+Lore (anything from `src/content/world.ts`) is not a claim. It is always shown with the **IN-UNIVERSE** tag and is left out of this ledger.
+
+**Status key**
+- **repository-reported**: the project's own README / BENCHMARKS / docs state it. Nobody re-ran it for this portfolio, and the site says so.
+- **user-supplied**: from Satyam's own content (ported from `PROJECTS\PORTFOLIO\src\content\*`). Not independently checked.
+- **verified-here**: checked directly in this workspace on 2026-12-20 (file contents or local git config). Nothing was fetched from the network.
+- **ported (catalog)**: carried over unchanged from the earlier, already-hedged PORTFOLIO catalog. Not re-read against the project repo in Milestone 1.
+
+Paths are relative to `C:\Users\satya\` unless they start with `src/`.
+
+## Profile, education, recognition
+
+| Claim (as shown) | Where | Source | Status | Hedge |
+|---|---|---|---|---|
+| B.Tech, Computer Engineering, VIT Pune, 2024 — 2028 | Dead City, résumé, JSON-LD | `src/content/profile.ts` ← `PROJECTS\PORTFOLIO\src\content\profile.ts` | user-supplied | none needed (degree in progress, period shown) |
+| CGPA 8.62 / 10 | Dead City, résumé | same | user-supplied | none |
+| Hero role line "Computer Engineering · Software Developer · AI Systems" | Opening | `src/content/profile.ts` (`roleLine`), re-exported as `signal.role` | user-supplied (wording from the plan) | "Computer Engineering", never "Computer Science" |
+| Based in Pune, Maharashtra, India | Dead City, résumé, vCard | `src/content/profile.ts` | user-supplied | none |
+| Winner, Coimbatore Innovation Hackathon 2026 (with ARGUS) | Archive, ARGUS card, résumé | `src/content/profile.ts` ← PORTFOLIO; `PROJECTS\cih certificate.jpg` exists | user-supplied (certificate file present, not inspected) | none |
+| Winner, 1st rank, NewGen AI track, IKIGAI 2026, Indore (with antAI) | Archive, résumé | `src/content/profile.ts` ← PORTFOLIO; `PROJECTS\ikigai certificate.jpg` exists | user-supplied (certificate file present, not inspected) | none |
+| Email, GitHub, LinkedIn, LeetCode handles | Horizon, nav, footer, résumé, vCard, JSON-LD | `src/content/profile.ts`, `src/content/handles.json` | user-supplied | none |
+
+## Publications
+
+| Claim | Where | Source | Status | Hedge |
+|---|---|---|---|---|
+| "Ensemble machine learning for semantic query threat detection in GraphQL APIs", IET Conference Proceedings Vol. 2026 Iss. 15 pp. 645–652, DOI 10.1049/icp.2026.3968, five authors | Archive, résumé | `src/content/profile.ts` ← PORTFOLIO | user-supplied (DOI not resolved here: no network) | none |
+| Four further published papers (ICNGCIS 2025, ETMIS 2025, ICAST-2024, JCSEST 2026) | Archive, résumé | same | user-supplied | no DOI link is shown until one is supplied (`REPLACE_ME` in profile.ts) |
+
+## Coding stats
+
+| Claim | Where | Source | Status | Hedge |
+|---|---|---|---|---|
+| 716 GitHub contributions, last 12 months (@satyamshrivastav955-dotcom) | Archive | `src/content/generated/stats.json` (generated 2026-11-09 by `scripts/fetch-stats.mjs`, copied from PORTFOLIO) | verified-here (matches the file); the count itself is GitHub's | "Snapshot of public profile data taken 9 Nov 2026; not live." |
+| 22 LeetCode problems solved (18 easy · 4 medium · 0 hard) | Archive | same | verified-here (matches the file) | same snapshot note |
+
+`fetch-stats` was **not** run in Milestone 1. Run `npm run stats` to refresh.
+
+## Projects (Forge cards and résumé)
+
+The Forge card shows each project's **proof line** (`project.proof`) with its kind label. The other evidence entries feed the résumé now and the dossiers in Phase 04.
+
+| Project | Claim on the card (proof line, condensed) | Source | Status | Hedge |
+|---|---|---|---|---|
+| ARGUS | Won the Coimbatore Innovation Hackathon 2026; repo documents detection, tracking, pose analysis, event logging, offline alerts | `src/content/projects.ts` ← PORTFOLIO catalog; repo `PROJECTS\ai-surveillance` | ported (catalog) + user-supplied (win) | "documents"; VLM study marked as a separate module, integration not asserted |
+| CallShield | Collaborative multi-client prototype | PORTFOLIO catalog | ported (catalog) | "No latency or detection-rate figure is presented as an independently validated benchmark." **See open question below.** |
+| GraphQL-Sentinel | On a self-authored 990-operation held-out corpus, with the schema loaded: 100% of attacks stopped, 0% of heavy-but-legitimate queries blocked | `PROJECTS\GraphQL-Sentinel\BENCHMARKS.md` (run 2026-11-03), `README.md` | repository-reported (read here 2026-12-20) | "Repository-reported … Not a general guarantee." Evidence also states: CI 99–100, 47% heavy-legit blocked with shipped defaults and no schema, ML model added no measurable gain, slowest system measured (~107–134 req/s), self-authored corpus |
+| GraphQL-Sentinel | `python -m pytest` → 199 passed; Docker Compose stack verified in GitHub Actions CI | `BENCHMARKS.md`, `README.md` | repository-reported | "Reported by the repository; not re-run for this portfolio." |
+| GraphQL-Sentinel | Not production-ready: no live TLS, no real-traffic validation, no multi-node shared rate limiting; not a WAF or authorisation layer | `README.md` | repository-reported | stated as a limitation |
+| GraphQL-Sentinel | Stack: Python, FastAPI, graphql-core, scikit-learn, React, TypeScript, Docker, Prometheus | `README.md`, `backend/requirements*` (graphql-core 3.3.1, scikit-learn 1.9.0) | repository-reported | none |
+| GraphQL-Sentinel | Repository `github.com/satyamshrivastav955-dotcom/graphql-demand-control-gateway` | `git remote` of `PROJECTS\GraphQL-Sentinel` | verified-here (local remote config; public visibility not checked) | README: "historically GraphQL Sentinel" |
+| Hybrid AI NIDS | CICIDS2017: ensemble F1 0.9988 at 0.0001 FPR on 566k test flows; recall 0.64 on an unseen-attack hold-out | PORTFOLIO catalog, from the repo README (`PROJECTS\EDI`, remote `hybrid-ai-nids`) | repository-reported, ported (README not re-read in M1) | "Repository-reported … Not re-run for this portfolio." |
+| NEXUS-1 | Runs in MuJoCo with ground-truth state verification and error-vector retries | PORTFOLIO catalog; repo `PROJECTS\language-to-action-robot-agent` | ported (catalog) | "No physical-robot validation is claimed." |
+| Face Blockchain | Canonical SHA-256 evidence digests anchored by a Solidity registry on Base Sepolia; embeddings stay off-chain | PORTFOLIO catalog; repo `PROJECTS\face-blockchain-verification` | ported (catalog) | "test network"; a match "is not proof of identity, authorship, or authenticity" |
+| TaskOrbit | Four role-specific workspaces with deadline-conflict detection | PORTFOLIO catalog; repo `PROJECTS\TaskOrbit` | ported (catalog) | "In ongoing development; no real-team adoption or production scale is claimed." |
+| Student Intelligence | 82.29% accuracy and 0.8282 macro-F1 on a 96-sample holdout | PORTFOLIO catalog; repo `PROJECTS\student-performance-prediction` | repository-reported (historical), ported | "Historical figures, not independently re-verified." |
+| ReproCheck | 470 passed and 5 skipped on Python 3.12, plus 7 Docker integration tests passed (2026-11-02, local Windows 11) | `PROJECTS\reprocheck\BENCHMARKS.md` | repository-reported (read here 2026-12-20) | "Prototype 0.1.0; not re-run for this portfolio." Labelled "test baseline (not a benchmark)" |
+| ReproCheck | Captured drift demonstration: two `verified_pass` runs, different artifact hashes, `drift_detected` | `PROJECTS\reprocheck\README.md` | repository-reported | described as a captured demo with a bundled fixture |
+| ReproCheck | No drift-study results exist yet; a 30–50 repository study is planned | `BENCHMARKS.md` | repository-reported | stated as a limitation |
+| ReproCheck | Python ≥ 3.12, MIT licence, no core dependencies, version 0.1.0; stack Python 3.12, uv, Docker, pytest, Ruff, mypy, JSON receipts, SHA-256 | `pyproject.toml`, `README.md` | repository-reported | none |
+| ReproCheck | Repository `github.com/satyamshrivastav955-dotcom/reprocheck` | `git remote` of `PROJECTS\reprocheck` | verified-here (local remote config) | none |
+| All other repo links | `ai-surveillance`, `hybrid-ai-nids`, `language-to-action-robot-agent`, `face-blockchain-verification`, `taskorbit`, `student-performance-prediction-system` | `git remote` of the matching `PROJECTS\*` folder | verified-here (local remote config; public visibility not checked) | none |
+
+## Drawings that carry data
+
+| Drawing | What it shows | Source | Check |
+|---|---|---|---|
+| Archive skyline | One tower per 7 days of the snapshot, one lit window per contribution (716 across 53 towers). The dim buildings behind carry no data. | `src/content/generated/stats.json` via `src/lib/weeks.ts` | The daily counts add up to the 716 shown (checked 2026-12-22) |
+| Project scenes | Illustrations of what each project does. No measurements; captioned "Illustration, not a screenshot". | `src/content/projects.ts` | none |
+
+## Open questions for Satyam
+
+1. **CallShield.** The catalog entry (LangGraph workflow, video deepfake signal, multilingual classifier, repo URL `…/call-shield`) differs from the current `PROJECTS\antAI\README.md` ("CallShield": wav2vec2 AntiDeepfake, ECAPA speaker mismatch, keyword-heuristic scam language, rule fusion, "research prototype"). That folder's git remote is `…/antAI`. The entry is unchanged until you say which repository and description are canonical.
+2. **Publication DOIs** for the four papers without one.
+3. **Production origin** (`profile.siteUrl`): enables canonicals, sitemap entries and the résumé QR code.

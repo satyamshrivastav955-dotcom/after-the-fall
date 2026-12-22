@@ -1,0 +1,95 @@
+/* Fixed 3D layer behind <main> (main#main is z-index 1 in site.css). */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--void);
+}
+
+/* Palette backdrop: what you see before WebGL, without WebGL, and while the poster is not ready. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 74% 62%, color-mix(in oklab, var(--amber) 22%, transparent), transparent 70%),
+    radial-gradient(90% 60% at 50% 30%, color-mix(in oklab, var(--steel) 30%, transparent), transparent 75%),
+    linear-gradient(180deg, color-mix(in oklab, var(--teal) 70%, var(--void)) 0%, var(--void) 62%, var(--void-deep) 100%);
+}
+
+.skyline {
+  position: absolute;
+  inset: 34% 0 0 0;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--steel) 34%, var(--void)) 0%, var(--void-deep) 70%);
+  clip-path: polygon(
+    0% 46%, 4% 46%, 4% 28%, 9% 28%, 9% 40%, 13% 40%, 13% 12%, 17% 12%, 17% 34%, 22% 34%, 22% 22%, 26% 22%,
+    26% 44%, 31% 44%, 31% 30%, 34% 30%, 34% 6%, 37% 6%, 37% 38%, 43% 38%, 43% 26%, 47% 26%, 47% 48%,
+    53% 48%, 53% 18%, 56% 18%, 56% 2%, 58% 2%, 58% 32%, 63% 32%, 63% 24%, 68% 24%, 68% 8%, 73% 8%, 73% 30%,
+    79% 30%, 79% 16%, 84% 16%, 84% 36%, 89% 36%, 89% 20%, 94% 20%, 94% 42%, 100% 42%, 100% 100%, 0% 100%
+  );
+  opacity: .85;
+}
+
+.poster { position: absolute; inset: 0; }
+.poster img { width: 100%; height: 100%; object-fit: cover; }
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-out);
+}
+.layer[data-ready='true'] .canvas { opacity: 1; }
+
+/* Keeps the opening copy readable on the left and bottom without dimming the machine on the right. */
+.legibility {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--void-deep) 70%, transparent) 0%, color-mix(in oklab, var(--void-deep) 30%, transparent) 38%, transparent 62%),
+    linear-gradient(0deg, color-mix(in oklab, var(--void-deep) 60%, transparent) 0%, transparent 38%);
+}
+
+/* CSS film grain for the low tier and the no-WebGL path (the shader handles grain otherwise). */
+.grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .82 0 0 0 0 .74 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+.grain[data-on='true'] { opacity: .12; animation: grain 0.9s steps(6) infinite; }
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  background: #05090b;
+  opacity: 0;
+}
+
+.debug {
+  position: absolute;
+  left: 50%;
+  bottom: .6rem;
+  transform: translateX(-50%);
+  padding: .3rem .55rem;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: #a8f0e0;
+  background: rgb(0 0 0 / .65);
+  border: 1px solid var(--rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain[data-on='true'] { animation: none; }
+  .canvas { transition: none; }
+}

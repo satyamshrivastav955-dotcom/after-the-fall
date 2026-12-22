@@ -1,0 +1,145 @@
+/*
+ * AFTER THE FALL — design tokens and base styles.
+ * Shared contract: every lane reads these variables. Lane A owns this file.
+ */
+@layer reset, tokens, base, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+  ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+  img, picture, svg, video, canvas { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+}
+
+@layer tokens {
+  :root {
+    /* Palette (art bible) */
+    --void: #101b22;
+    --teal: #174451;
+    --steel: #456c78;
+    --amber: #c18d4f;
+    --dust: #d8d0bd;
+
+    /* Derived */
+    --void-deep: #0a1217;
+    --ink: var(--dust);
+    --ink-dim: color-mix(in oklab, var(--dust) 68%, var(--void));
+    --rule: color-mix(in oklab, var(--steel) 55%, transparent);
+    --amber-glow: color-mix(in oklab, var(--amber) 70%, white);
+    --panel: color-mix(in oklab, var(--void-deep) 84%, transparent);
+    /* Over the film: opaque enough to read on without a live blur, which would be redone on every frame. */
+    --panel-solid: color-mix(in oklab, var(--void-deep) 91%, transparent);
+
+    /* Type */
+    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-hand: 'Caveat', cursive;
+
+    /* Layout */
+    --nav-h: 3.5rem;
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --measure: 68ch;
+    --content-max: 78rem;
+
+    /* Motion */
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html { background: var(--void); scroll-padding-top: var(--nav-h); }
+  body {
+    min-height: 100vh;
+    background: var(--void);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  a { color: var(--amber-glow); text-underline-offset: .2em; }
+  a:hover { color: var(--dust); }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1; letter-spacing: .01em; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+}
+
+@layer utilities {
+  .mono { font-family: var(--font-mono); letter-spacing: .04em; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .container { width: min(100% - var(--gutter) * 2, var(--content-max)); margin-inline: auto; }
+
+  /* Small uppercase technical label */
+  .label {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  /* Marks fiction. Facts never carry this tag. */
+  .tag-iu {
+    display: inline-block;
+    padding: .1rem .4rem;
+    border: 1px dashed color-mix(in oklab, var(--steel) 80%, var(--dust));
+    font-family: var(--font-mono);
+    font-size: .62rem;
+    letter-spacing: .14em;
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--steel) 45%, var(--dust));
+    white-space: nowrap;
+    vertical-align: .12em;
+  }
+
+  /* Archive stamp */
+  .stamp {
+    display: inline-block;
+    padding: .15rem .55rem;
+    border: 2px solid var(--amber);
+    color: var(--amber);
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    transform: rotate(-2.5deg);
+    opacity: .9;
+  }
+
+  /* Recovered-record panel: dark translucent backing for legibility over the 3D layer */
+  .record-panel {
+    position: relative;
+    padding: clamp(1.1rem, 2.6vw, 1.8rem);
+    background: var(--panel-solid);
+    border: 1px solid var(--rule);
+    box-shadow: 0 30px 60px -40px #000;
+  }
+  .record-panel::before, .record-panel::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    border: 2px solid var(--amber);
+    pointer-events: none;
+  }
+  .record-panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .record-panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+  .ext-link { display: inline-flex; align-items: center; gap: .3rem; }
+  .ext-link svg { flex: none; }
+}
