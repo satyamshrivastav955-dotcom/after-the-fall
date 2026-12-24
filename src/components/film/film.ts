@@ -92,7 +92,7 @@ export function runFilm(canvas: HTMLCanvasElement): () => void {
   const idle = () => new Promise<void>((done) => { if ('requestIdleCallback' in window) window.requestIdleCallback(() => done(), { timeout: 1500 }); else setTimeout(done, 200); });
   void (async () => {
     // Lettering is painted into the sets, so the fonts come first.
-    await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))).catch(() => {});
+    await Promise.all(['700 40px Syne', '500 40px Manrope', '600 40px Manrope', '700 40px Manrope'].map((font) => document.fonts.load(font))).catch(() => {});
     if (dead) return;
     freshBrush(); const began = performance.now(); const took = () => performance.now() - began;
     for (const step of walkSets.steps) { step(); await pause(); if (dead) return; }

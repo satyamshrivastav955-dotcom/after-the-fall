@@ -8,6 +8,7 @@ import { giant, k7, lens, vacuum, type Mood } from './cast';
 import { paintCar, paintCity, paintGround, paintPole, paintRubble } from './city';
 import { crow, rain } from './night';
 import { arches, overpass, wheel, type Ruin } from './ruins';
+import { DISPLAY } from './shots';
 import { drift, dropKept, emit, figure, glow, keep, mix, paint, put, solid, vapour, vignette, type Film, type Pic } from './stage';
 
 /**
@@ -37,7 +38,6 @@ export function roadAt(s: number): number {
 }
 
 const DAWN: Look = { body: '#0c181f', light: { color: '#ffe0ad', x: 0.55, y: -0.85 } };
-const DISPLAY = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
 /** The light of the day, by distance walked. `grade` tints everything behind the figures; `body` and `light` are theirs. */
 interface Hour { at: number; sky: readonly string[]; halo: string; sun: string; sunA: number; grade: string; g: number; shade: string; s: number; body: string; light: string; wet: number }
@@ -109,7 +109,7 @@ function buildRoad() {
     c.fillStyle = '#0d1b22'; c.beginPath(); c.roundRect(0, 0, 520, 104, 10); c.fill(); c.fillRect(60, 100, 14, 50); c.fillRect(446, 100, 14, 50);
     c.strokeStyle = rgba('#ffb765', 0.55); c.lineWidth = 3; c.beginPath(); c.roundRect(9, 9, 502, 86, 6); c.stroke();
   });
-  const signText = paint(520, 104, 1.6, (c) => { c.fillStyle = '#ffc47d'; c.font = `700 72px ${DISPLAY}`; c.textBaseline = 'middle'; c.textAlign = 'center'; c.letterSpacing = '6px'; c.fillText('UNDERGROUND', 263, 56); });
+  const signText = paint(520, 104, 1.6, (c) => { c.fillStyle = '#ffc47d'; c.font = `700 46px ${DISPLAY}`; c.textBaseline = 'middle'; c.textAlign = 'center'; c.letterSpacing = '2px'; c.translate(261, 55); c.scale(1, 1.32); c.fillText('UNDERGROUND', 0, 0); });
   return { road, rubble, front, cars, lamp, pole, sign, signText };
 }
 /** Painted in steps, so a slow machine can breathe between them. */

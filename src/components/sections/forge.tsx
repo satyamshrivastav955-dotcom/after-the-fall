@@ -1,9 +1,9 @@
-import type { CSSProperties } from 'react';
 import { projects } from '@/content/projects';
 import type { ProofKind } from '@/content/types';
 import { designations, forge, recordLabels } from '@/content/world';
 import { InUniverse } from '@/components/ui/in-universe';
 import { ExternalLink } from '@/components/ui/external-link';
+import { titleEm } from '@/components/ui/title-em';
 import { Works } from '@/components/live/works';
 import { SectionHead } from './section-head';
 
@@ -20,7 +20,8 @@ const layouts = ['low', 'side', 'flip'] as const;
 
 /**
  * 03 The Forge: an index of all nine projects, then each one as its own full-screen chapter with a live scene
- * (components/live). Equal weight for all: same length, same facts, a different world each.
+ * (components/live). Equal weight for all: same length, same facts, a different world each. A chapter opens with its
+ * scene, its name and one line; the facts follow on a pane of glass as the visitor scrolls on.
  * The real name is the heading; the in-universe designation is secondary and always tagged.
  */
 export function Forge() {
@@ -46,7 +47,7 @@ export function Forge() {
       <Works>
         {projects.map((project, i) => (
           <article key={project.id} id={`system-${project.id}`} className="system-card" data-project={project.id} data-world={project.id} data-layout={layouts[i % layouts.length]}
-            aria-labelledby={`system-${project.id}-name`} style={{ '--chars': project.name.length } as CSSProperties}>
+            aria-labelledby={`system-${project.id}-name`} style={titleEm(project.name)}>
             <div className="system-card__stage">
               <canvas className="system-card__art" aria-hidden="true" />
               <div className="system-card__frame">
@@ -55,12 +56,13 @@ export function Forge() {
                   <p className="system-card__meta"><b>{project.number} / {String(projects.length).padStart(2, '0')}</b><span>{project.category}</span></p>
                   <h3 id={`system-${project.id}-name`}>{project.name}</h3>
                   <p className="system-card__subtitle">{project.subtitle}</p>
+                  <p className="system-card__links">
+                    <ExternalLink href={project.repository}>Repository<span className="sr-only">: {project.name}</span></ExternalLink>
+                    {projects[i + 1] && <a className="system-card__next" href={`#system-${projects[i + 1].id}`}>Next: {projects[i + 1].name}</a>}
+                  </p>
                 </header>
                 <div className="system-card__body">
                   <p className="system-card__tagline">{project.tagline}</p>
-                  {designations[project.id] && (
-                    <p className="system-card__iu"><InUniverse /> <span>{designations[project.id]}</span></p>
-                  )}
                   <div className="system-card__proof">
                     <span className="system-card__proof-kind">Evidence · {proofLabel[project.proof.kind]}</span>
                     <p>{project.proof.text}</p>
@@ -68,10 +70,9 @@ export function Forge() {
                   <ul className="system-card__stack" aria-label={`${project.name} technology stack`}>
                     {project.stack.map((item) => <li key={item}>{item}</li>)}
                   </ul>
-                  <p className="system-card__links">
-                    <ExternalLink href={project.repository}>Repository<span className="sr-only">: {project.name}</span></ExternalLink>
-                    {projects[i + 1] && <a className="system-card__next" href={`#system-${projects[i + 1].id}`}>Next: {projects[i + 1].name}</a>}
-                  </p>
+                  {designations[project.id] && (
+                    <p className="system-card__iu"><InUniverse /> <span>{designations[project.id]}</span></p>
+                  )}
                 </div>
                 <p className="system-card__note" aria-hidden="true">{forge.note}</p>
               </div>

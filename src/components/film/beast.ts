@@ -3,7 +3,7 @@ import { k7Cel, personCel } from './actors';
 import { cel, person, POSES, sleeve, SURVIVOR, Wardrobe } from './body';
 import { dab } from './brush';
 import { k7, lens } from './cast';
-import { camera, disc, DISPLAY, io, kick, out, span, wash } from './shots';
+import { camera, disc, DISPLAY, io, kick, out, PRINT, span, wash } from './shots';
 import { cels, drift, emit, figure, glow, keep, mix, paint, puff, put, solid, vapour, vignette, type Film, type Pic } from './stage';
 
 /**
@@ -121,10 +121,10 @@ let book: Pic | null = null;
 export const manual = () => (book ??= paint(390, 270, 1.6, (c) => {
   c.fillStyle = '#d9cdb4'; c.beginPath(); c.roundRect(0, 0, 390, 270, 10); c.fill();
   c.fillStyle = '#c23a22'; c.fillRect(0, 0, 390, 78);
-  c.fillStyle = '#f4ead6'; c.font = `700 58px ${DISPLAY}`; c.fillText('HUMANS', 24, 60);
-  c.fillStyle = '#4a3b31'; c.font = `600 34px ${DISPLAY}`; c.fillText('Quick start guide', 24, 124);
+  c.fillStyle = '#f4ead6'; c.font = `700 56px ${DISPLAY}`; c.fillText('HUMANS', 24, 59);
+  c.fillStyle = '#4a3b31'; c.font = `700 32px ${PRINT}`; c.fillText('Quick start guide', 24, 124);
   c.strokeStyle = '#4a3b31'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(300, 152, 18, 0, TAU); c.moveTo(300, 172); c.lineTo(300, 216); c.moveTo(268, 188); c.lineTo(332, 188); c.moveTo(300, 216); c.lineTo(280, 250); c.moveTo(300, 216); c.lineTo(320, 250); c.stroke();
-  c.font = `500 26px ${DISPLAY}`; c.fillText('1. Say thank you.', 24, 172); c.fillText('2. Take the exits.', 24, 206); c.fillText('3. See page 4,812.', 24, 240);
+  c.font = `600 21px ${PRINT}`; c.fillText('1. Say thank you.', 24, 172); c.fillText('2. Take the exits.', 24, 206); c.fillText('3. See page 4,812.', 24, 240);
 }));
 export const dropBook = () => { book = null; };
 

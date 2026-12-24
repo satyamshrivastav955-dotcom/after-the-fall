@@ -1,4 +1,4 @@
-import { brackets, clamp, ease, glow, halo, hash, lerp, line, mono, noise, rgba, smooth, TAU, type Draw } from './kit';
+import { brackets, clamp, ease, glow, halo, hash, lerp, line, sans, noise, rgba, smooth, TAU, type Draw } from './kit';
 
 /** ARGUS: a night camera. People walk through; the beam finds them, boxes and poses lock on; one falls and the alert goes out. */
 export function argus(): Draw {
@@ -73,10 +73,10 @@ export function argus(): Draw {
       c.lineWidth = hot ? 2.4 : 1.6;
       c.strokeStyle = rgba(color, q.seen);
       brackets(c, x0, y0, x1 - x0, y1 - y0, 12);
-      c.font = mono(12, 500);
+      c.font = sans(12, 500);
       if (hot) { fallen = [x1, y0]; label = [x0, y1]; } else c.fillText(`PERSON ${String(i + 1).padStart(2, '0')}`, x0, y0 - 8);
     });
-    if (label) { c.font = mono(14, 600); c.fillStyle = RED; c.fillText('FALL DETECTED', label[0], label[1] + 20); }
+    if (label) { c.font = sans(14, 600); c.fillStyle = RED; c.fillText('FALL DETECTED', label[0], label[1] + 20); }
     // The alert travels to a phone.
     const sent = smooth(0.62, 0.72, p);
     if (fallen && sent > 0) {
@@ -145,14 +145,14 @@ export function callshield(): Draw {
       c.beginPath(); c.arc(cx, cy, out, mid - half, mid + half);
       if (got > 0) glow(c, shield > 0.5 ? CALM : '#ffd0d6', lerp(1.5, 4, shield), 0.3 + 0.7 * got);
       else { c.strokeStyle = rgba(CALM, 0.2); c.lineWidth = 1.2; c.stroke(); }
-      c.font = mono(Math.max(11, r * 0.036), 500);
+      c.font = sans(Math.max(11, r * 0.036), 500);
       c.textAlign = Math.cos(mid) > 0 ? 'left' : 'right';
       c.fillStyle = rgba('#ffffff', 0.35 + 0.65 * got);
       c.fillText(name, cx + Math.cos(mid) * (out + 18), cy + Math.sin(mid) * (out + 18) + 4);
     });
     c.textAlign = 'center';
     c.fillStyle = '#fff';
-    c.font = mono(Math.max(12, r * 0.04), 500);
+    c.font = sans(Math.max(12, r * 0.04), 500);
     c.fillText(shield > 0.6 ? 'LIKELY A SCAM' : 'INCOMING CALL', cx, cy + 4);
     c.textAlign = 'left';
     void w; void h;
@@ -199,7 +199,7 @@ export function sentinel(): Draw {
       c.strokeStyle = rgba('#e9ddff', 0.3 + 0.16 * Math.sin(t * 1.5 + i)); c.lineWidth = 1.2;
       c.strokeRect(gate + r * 0.62 + i * 5, cy - r * 0.34 - i * 5, r * 0.42, r * 0.68);
     }
-    c.font = mono(12, 500); c.fillStyle = rgba('#e9ddff', 0.75); c.fillText('UPSTREAM API', gate + r * 0.62, cy + r * 0.34 + 24);
+    c.font = sans(12, 500); c.fillStyle = rgba('#e9ddff', 0.75); c.fillText('UPSTREAM API', gate + r * 0.62, cy + r * 0.34 + 24);
     // The gate.
     heat = ease(heat, 0, 2.4, dt);
     halo(c, gate, cy, r * 0.7, heatColor, 0.06 + heat * 0.3);
@@ -239,7 +239,7 @@ export function sentinel(): Draw {
       }
       if (past > 0) {
         const a = q.kind === 'BLOCK' ? 1 - smooth(1, 1.6, past) : fade;
-        c.font = mono(Math.max(14, r * 0.07), 600); c.fillStyle = rgba(color, a);
+        c.font = sans(Math.max(14, r * 0.07), 600); c.fillStyle = rgba(color, a);
         c.fillText(q.kind, gate + 18, y0 - 18 * z);
       }
     });
@@ -299,7 +299,7 @@ export function nids(): Draw {
       if (i === 1) { line(c, [[mid - 14, y - R * 0.6], [mid, y - R * 0.12], [mid + 14, y - R * 0.6]]); c.stroke(); line(c, [[mid - 14, y + R * 0.6], [mid, y + R * 0.12], [mid + 14, y + R * 0.6]]); c.stroke(); }
       if (i === 2) { for (let k = 0; k < 9; k += 1) { c.beginPath(); c.arc(mid + (hash(k) - 0.5) * 16, y + (hash(k + 4) - 0.5) * R * 0.7, 1.6, 0, TAU); c.stroke(); } line(c, [[mid - 14, y + R * 0.52], [mid + 14, y + R * 0.4]]); c.stroke(); }
       if (i === 3) { line(c, Array.from({ length: 22 }, (_, k) => [mid - 12 + k * 1.15, y + Math.sin(k * 0.8 + t * 5) * R * 0.3] as [number, number])); c.stroke(); }
-      c.font = mono(Math.max(11, r * 0.034), 500); c.fillStyle = 'rgba(255,255,255,.82)'; c.textAlign = 'right';
+      c.font = sans(Math.max(11, r * 0.034), 500); c.fillStyle = 'rgba(255,255,255,.82)'; c.textAlign = 'right';
       c.fillText(name, mid - R * 0.42 - 14, y - R * 0.72); c.textAlign = 'left';
     });
     // One fused risk signal, drawn like a monitor trace.
@@ -310,7 +310,7 @@ export function nids(): Draw {
     line(c, score.map((v, i) => [lerp(w + 4, join, i / (score.length - 1)), cy - v * r * 0.5] as [number, number]));
     glow(c, level > 0.15 ? HOT : BLUE, 2.2, 1);
     halo(c, join, cy, 26 + level * 60, level > 0.15 ? HOT : BLUE, 0.7);
-    c.font = mono(Math.max(11, r * 0.036), 500); c.fillStyle = '#fff'; c.fillText('ONE RISK SIGNAL', join + 18, cy + 32);
+    c.font = sans(Math.max(11, r * 0.036), 500); c.fillStyle = '#fff'; c.fillText('ONE RISK SIGNAL', join + 18, cy + 32);
   };
 }
 
@@ -384,7 +384,7 @@ export function nexus(): Draw {
     c.beginPath(); c.arc(want[0], want[1], 11 + Math.sin(t * 5) * 2, 0, TAU); c.moveTo(want[0] - 18, want[1]); c.lineTo(want[0] + 18, want[1]); c.moveTo(want[0], want[1] - 18); c.lineTo(want[0], want[1] + 18); c.stroke();
     // The instruction, typed out; the check at the end.
     const text = '> stack the three blocks on the marked spot';
-    c.font = mono(Math.max(13, r * 0.046), 500); c.fillStyle = YELLOW;
+    c.font = sans(Math.max(13, r * 0.046), 500); c.fillStyle = YELLOW;
     const tx = Math.max(24, cx - r * 1.12);
     const ty = table + Math.max(34, r * 0.14);
     c.fillText(text.slice(0, Math.floor(smooth(0.06, 0.34, p) * text.length)) + (Math.sin(t * 6) > 0 ? '▌' : ''), tx, ty);

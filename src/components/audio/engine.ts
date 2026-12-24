@@ -118,7 +118,7 @@ class SoundEngine {
     }
     const ctx = this.ctx;
     this.prepare();
-    for (const deck of this.decks.values()) this.attach(deck);
+    for (const deck of this.decks.values()) { this.attach(deck); if (deck.track.role === 'reveal') deck.el.preload = 'auto'; }
     this.unlock();
     void ctx.resume();
     this.on = true;
@@ -334,7 +334,8 @@ class SoundEngine {
     for (const track of tracks) {
       if (this.decks.has(track.role)) continue;
       const el = new Audio();
-      el.preload = track.role === 'underground' ? 'metadata' : 'auto';
+      // Only the film's own track loads for everyone; the longer ones wait until the visitor has chosen sound (start).
+      el.preload = track.role === 'opening' ? 'auto' : 'metadata';
       el.loop = track.role !== 'opening';
       el.preservesPitch = false; // the tape stop drops the pitch with the speed
       const deck: Deck = { track, el, tone: null, level: null, wet: null, failed: false, played: false, anchored: false, leaving: false, token: 0, hidden: false };

@@ -106,3 +106,21 @@ The remaining cost is about 1.3–2 s of shader work in total, which now happens
 The main causes were the machine shipping as 67 separate nodes (each outlined toon mesh costs a second call) and the high-tier reflector rendering the scene twice.
 
 The pane browser inside the Claude app renders at 1–2 fps (a throttled background page), so no numbers are taken from it.
+
+## Glass and new type (2026-12-24)
+
+Satyam asked for blur instead of dark fades, a different typeface and a less crowded projects section.
+
+- **Panes.** `--glass`, `--glass-bar` and their blurs live in `globals.css`. Without a graphics card (`data-tier='low'`), without `backdrop-filter`, or with `prefers-reduced-transparency`, they turn into solid panels.
+- **Behind the Underground, the Forge index and the contact page** lies one 240 × 135 blurred copy of the film's last street (`blurInto` in `film-mount.tsx`). It is drawn once, so that glass costs nothing.
+- **Measured** at 1440 × 810 on the charger, 25 to 30 % battery, production build, 144 Hz screen:
+
+| Place | With glass | Every blur off |
+| --- | --- | --- |
+| Guitar neck | 62 to 73 fps | 82 to 96 fps |
+| Project with its glass card | 61 to 73 fps | 95 to 116 fps |
+| One project covering the next (full-screen blur) | 49 to 55 fps | 73 to 81 fps |
+| Walk through the Dead City (13 % battery) | 54 to 65 fps | 52 to 74 fps |
+
+- **Tried and dropped:** a soft blur behind the name in the hero, first as a CSS filter, then painted by the film. Both cost about 25 fps. A shade that lifts while scrolling does the job.
+- On battery saver (12 %) everything runs at 28 fps, with or without glass.

@@ -16,13 +16,35 @@ function Poster() {
   );
 }
 
+/** Brightest value (0..255) in the still behind the lower sections. */
+const GLOW = 128;
+
+/** A small blurred copy of the film's last picture. Scaled up it reads as frosted glass. False when there is no film yet. */
+function blurInto(still: HTMLCanvasElement | null, film: HTMLCanvasElement | null): boolean {
+  const c = still?.getContext('2d');
+  if (!c || !still || !film?.width || !world.get().ready) return false;
+  c.filter = 'blur(5px) saturate(1.5)';
+  // A little larger than the canvas, so the blur never pulls in the empty edge.
+  c.drawImage(film, -14, -8, still.width + 28, still.height + 16);
+  // Every hour of the day ends up equally bright: a dark street still glows, and the sun never drowns the text on top.
+  const { data } = c.getImageData(0, 0, still.width, still.height);
+  let peak = 1;
+  for (let i = 0; i < data.length; i += 16) peak = Math.max(peak, data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11);
+  c.filter = `brightness(${Math.min(2.4, GLOW / peak).toFixed(2)})`;
+  c.drawImage(still, 0, 0);
+  c.filter = 'none';
+  return true;
+}
+
 /**
  * The fixed, aria-hidden picture behind <main>: a still on the server, then the film (film.ts). Owns the scroll,
  * pointer and visibility wiring that feeds the store, and mirrors state onto <html data-world data-tier>.
  */
 export function FilmMount() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const fade = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const focus = useRef<HTMLDivElement>(null);
+  const still = useRef<HTMLCanvasElement>(null);
   const ready = useWorld((s) => s.ready);
   const tier = useWorld((s) => s.tier);
   const offscreen = useWorld((s) => s.offscreen);
@@ -75,9 +97,10 @@ export function FilmMount() {
     };
   }, []);
 
-  // Scroll: the walk through #dead-city, the way down as #underground rises, fade to black, then stop drawing.
+  // Scroll: the walk through #dead-city, out of focus as #underground rises, then a blurred still and no more drawing.
   useEffect(() => {
     let cancelled = false;
+    let taken = false;
     let cleanup = () => {};
     Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
       if (cancelled) return;
@@ -88,7 +111,11 @@ export function FilmMount() {
       if (deadCity) {
         triggers.push(ScrollTrigger.create({
           trigger: deadCity, start: 'top bottom', end: 'bottom bottom',
-          onUpdate: (self) => { live.street = self.progress; world.invalidate(); },
+          onUpdate: (self) => {
+            live.street = self.progress;
+            layer.current?.style.setProperty('--shade', Math.max(0, 1 - self.progress * 4).toFixed(3));
+            world.invalidate();
+          },
         }));
       }
       if (underground) {
@@ -96,13 +123,21 @@ export function FilmMount() {
           trigger: underground, start: 'top bottom', end: 'top top',
           onUpdate: (self) => {
             live.shaft = self.progress;
-            if (fade.current) fade.current.style.opacity = String(Math.min(1, Math.max(0, self.progress * 1.6 - 0.6)));
+            const k = Math.min(1, Math.max(0, self.progress * 1.35 - 0.2));
+            focus.current?.style.setProperty('--k', k.toFixed(3));
+            if (focus.current) focus.current.style.visibility = k > 0 ? 'visible' : 'hidden';
+            // Taken while the street still fills the screen, not at the bottom of the stairs.
+            if (k > 0.3 && !taken) taken = blurInto(still.current, canvas.current);
+            if (k === 0) taken = false;
             world.invalidate();
           },
         }));
         triggers.push(ScrollTrigger.create({
           trigger: underground, start: 'top top', end: 'max',
-          onToggle: (self) => world.set({ offscreen: self.isActive }),
+          onToggle: (self) => {
+            if (layer.current) layer.current.dataset.still = String(self.isActive && (taken || blurInto(still.current, canvas.current)));
+            world.set({ offscreen: self.isActive });
+          },
         }));
       }
       cleanup = () => triggers.forEach((t) => t.kill());
@@ -118,11 +153,12 @@ export function FilmMount() {
   }, [offscreen, tier, ready]);
 
   return (
-    <div className={styles.layer} aria-hidden="true" data-ready={ready ? 'true' : 'false'}>
+    <div ref={layer} className={styles.layer} aria-hidden="true" data-ready={ready ? 'true' : 'false'}>
       <Poster />
       <canvas ref={canvas} className={styles.canvas} />
       <div className={styles.legibility} />
-      <div ref={fade} className={styles.fade} />
+      <div ref={focus} className={styles.focus} />
+      <canvas ref={still} className={styles.still} width={240} height={135} />
     </div>
   );
 }

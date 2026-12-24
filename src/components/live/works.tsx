@@ -3,25 +3,36 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ProjectId } from '@/content/types';
 import { live, useWorld, world } from '@/components/three/store';
-import type { Draw } from './kit';
+import { ease, lerp, type Draw } from './kit';
 import { useRelayout } from './relayout';
 
+interface Box { cx: number; cy: number; r: number }
 interface Stage {
   article: HTMLElement;
   stage: HTMLElement;
   canvas: HTMLCanvasElement;
   aim: HTMLElement;
+  sheet: HTMLElement;
   id: ProjectId;
   draw: Draw | null;
   seen: boolean;
   size: string;
-  box: { cx: number; cy: number; r: number };
+  /** The free area before and after the glass sheet has come in, and how far over the scene has moved (0..1). */
+  open: Box;
+  aside: Box;
+  shift: number;
   mouse: { x: number; y: number } | null;
 }
 
+/** How far a chapter is pinned, in viewport heights, before its facts come in on the glass sheet. */
+const SHEET_AT = 0.26;
+
+const boxOf = (left: number, top: number, w: number, h: number): Box => ({ cx: left + w / 2, cy: top + h / 2, r: Math.max(20, Math.min(w / 2.3, h / 2.1)) });
+
 /**
  * 03 · turns the plain project cards into full-screen chapters. Each article pins its stage, runs its own scene on a
- * 2D canvas and is then covered by the next. The cards themselves are server-rendered HTML; without JavaScript, or
+ * 2D canvas, makes room when the glass sheet with the facts slides in, and goes out of focus as the next one covers it.
+ * The cards themselves are server-rendered HTML; without JavaScript, or
  * when reduced motion is asked for, they stay an ordinary grid.
  */
 export function Works({ children }: { children: ReactNode }) {
@@ -49,11 +60,14 @@ export function Works({ children }: { children: ReactNode }) {
       stage: article.querySelector<HTMLElement>('.system-card__stage')!,
       canvas: article.querySelector('canvas')!,
       aim: article.querySelector<HTMLElement>('.system-card__aim')!,
+      sheet: article.querySelector<HTMLElement>('.system-card__body')!,
       id: article.dataset.project as ProjectId,
       draw: null,
       seen: false,
       size: '',
-      box: { cx: 0, cy: 0, r: 0 },
+      open: { cx: 0, cy: 0, r: 0 },
+      aside: { cx: 0, cy: 0, r: 0 },
+      shift: 0,
       mouse: null,
     }));
     let frame = 0;
@@ -68,7 +82,13 @@ export function Works({ children }: { children: ReactNode }) {
       const p = Math.min(1, Math.max(0, (vh * 0.5 - rect.top) / (vh * 0.5 + hold)));
       if (rect.top < vh * 0.55) s.stage.dataset.in = 'true';
       // How far the next chapter has come up over this one.
-      if (pinned && s !== stages[stages.length - 1]) s.stage.style.setProperty('--out', Math.min(1, Math.max(0, (2 * vh - rect.bottom) / vh)).toFixed(3));
+      if (pinned && s !== stages[stages.length - 1]) {
+        const out = Math.min(1, Math.max(0, (2 * vh - rect.bottom) / vh));
+        s.stage.style.setProperty('--out', out.toFixed(3));
+        s.stage.toggleAttribute('data-leaving', out > 0);
+      }
+      const facts = rect.top < -SHEET_AT * vh;
+      s.stage.toggleAttribute('data-more', facts);
       // Nothing to draw once the next chapter covers this one completely.
       if (!s.draw || (pinned && s !== stages[stages.length - 1] && rect.bottom <= vh)) return;
       const { clientWidth: w, clientHeight: h } = s.canvas;
@@ -79,16 +99,22 @@ export function Works({ children }: { children: ReactNode }) {
         s.size = size;
         s.canvas.width = Math.round(w * dpr);
         s.canvas.height = Math.round(h * dpr);
-        const a = s.canvas.getBoundingClientRect();
-        const b = s.aim.getBoundingClientRect();
-        s.box = { cx: b.left - a.left + b.width / 2, cy: b.top - a.top + b.height / 2, r: Math.min(b.width / 2.3, b.height / 2.1) };
+        // Layout positions, so neither the sheet's slide nor the frame's drift gets in. Frame and canvas share a corner.
+        const { offsetLeft: x, offsetTop: y, offsetWidth: aw, offsetHeight: ah } = s.aim;
+        const { offsetLeft: sx, offsetWidth: sw } = s.sheet;
+        s.open = boxOf(x, y, aw, ah);
+        const room = pinned ? (sx - x > aw / 2 ? [x, sx - x] : [sx + sw, x + aw - sx - sw]) : [x, aw];
+        s.aside = boxOf(room[0], y, room[1], ah);
+        s.shift = facts ? 1 : 0;
       }
+      s.shift = dt ? ease(s.shift, facts ? 1 : 0, 3.6, dt) : Number(facts);
+      const at = (key: keyof Box) => lerp(s.open[key], s.aside[key], pinned ? s.shift : 0);
       const c = s.canvas.getContext('2d');
       if (!c) return;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, h);
       c.save();
-      s.draw({ c, w, h, t, dt, p, mouse: s.mouse, ...s.box });
+      s.draw({ c, w, h, t, dt, p, mouse: s.mouse, cx: at('cx'), cy: at('cy'), r: at('r') });
       c.restore();
     };
 
@@ -142,7 +168,7 @@ export function Works({ children }: { children: ReactNode }) {
       watch.disconnect();
       approach.disconnect();
       off.forEach((fn) => fn());
-      stages.forEach((s) => { delete s.stage.dataset.in; s.stage.style.removeProperty('--out'); });
+      stages.forEach((s) => { ['data-in', 'data-more', 'data-leaving'].forEach((name) => s.stage.removeAttribute(name)); s.stage.style.removeProperty('--out'); });
     };
   }, [on]);
 

@@ -30,13 +30,24 @@
     --rule: color-mix(in oklab, var(--steel) 55%, transparent);
     --amber-glow: color-mix(in oklab, var(--amber) 70%, white);
     --panel: color-mix(in oklab, var(--void-deep) 84%, transparent);
-    /* Over the film: opaque enough to read on without a live blur, which would be redone on every frame. */
     --panel-solid: color-mix(in oklab, var(--void-deep) 91%, transparent);
 
-    /* Type */
-    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    --font-body: 'IBM Plex Sans', system-ui, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    /* Glass: everything that lies over a moving picture. Solid here; frosted below, where the browser can blur. */
+    --glass: var(--panel-solid);
+    /* The same for the bar and the buttons, which lie over every page, also the cream one. */
+    --glass-bar: var(--panel-solid);
+    --glass-blur: none;
+    --glass-bar-blur: none;
+    --glass-edge: rgb(226 240 246 / .17);
+    --glass-shine: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 1.75rem rgb(200 226 236 / .05), 0 1.75rem 3.5rem -2rem rgb(0 0 0 / .7);
+    --round-l: 1.5rem;
+    --round-m: .85rem;
+    --round-s: .4rem;
+
+    /* Type: Syne speaks (800 is its wide cut, for the big titles), Manrope explains. */
+    --font-display: 'Syne', 'Arial Black', system-ui, sans-serif;
+    --font-body: 'Manrope', system-ui, sans-serif;
+    --font-label: var(--font-body);
     --font-hand: 'Caveat', cursive;
 
     /* Layout */
@@ -50,6 +61,18 @@
 
     color-scheme: dark;
   }
+  /* The dimming inside the blur keeps light text readable when the sun, or a cream page, is right behind the glass. */
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    :root {
+      --glass: linear-gradient(135deg, rgb(255 255 255 / .1), rgb(255 255 255 / .02) 45%, rgb(255 255 255 / .05)), rgb(11 25 33 / .44);
+      --glass-bar: rgb(10 20 27 / .6);
+      --glass-blur: blur(20px) saturate(1.5) brightness(.8);
+      --glass-bar-blur: blur(20px) saturate(1.7) brightness(.48);
+    }
+    /* A machine without a real graphics card would have to blur in software. */
+    :root[data-tier='low'] { --glass: rgb(10 20 26 / .84); --glass-bar: var(--panel-solid); --glass-blur: none; --glass-bar-blur: none; }
+    @media (prefers-reduced-transparency: reduce) { :root { --glass: var(--panel-solid); --glass-bar: var(--panel-solid); --glass-blur: none; --glass-bar-blur: none; } }
+  }
 }
 
 @layer base {
@@ -61,13 +84,15 @@
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.55;
+    /* Syne's own numerals are old-style: they would sit at half height among capitals. */
+    font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
   a { color: var(--amber-glow); text-underline-offset: .2em; }
   a:hover { color: var(--dust); }
   :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1; letter-spacing: .01em; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; letter-spacing: -.01em; }
   @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
   }
@@ -77,7 +102,7 @@
 }
 
 @layer utilities {
-  .mono { font-family: var(--font-mono); letter-spacing: .04em; }
+  .mono { font-family: var(--font-label); font-variant-numeric: lining-nums tabular-nums; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -86,9 +111,10 @@
 
   /* Small uppercase technical label */
   .label {
-    font-family: var(--font-mono);
-    font-size: .72rem;
-    letter-spacing: .14em;
+    font-family: var(--font-label);
+    font-size: .76rem;
+    font-weight: 600;
+    letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--amber);
   }
@@ -96,11 +122,13 @@
   /* Marks fiction. Facts never carry this tag. */
   .tag-iu {
     display: inline-block;
-    padding: .1rem .4rem;
+    padding: .1rem .5rem;
     border: 1px dashed color-mix(in oklab, var(--steel) 80%, var(--dust));
-    font-family: var(--font-mono);
-    font-size: .62rem;
-    letter-spacing: .14em;
+    border-radius: var(--round-s);
+    font-family: var(--font-label);
+    font-size: .66rem;
+    font-weight: 600;
+    letter-spacing: .08em;
     line-height: 1.5;
     color: color-mix(in oklab, var(--steel) 45%, var(--dust));
     white-space: nowrap;
@@ -112,33 +140,29 @@
     display: inline-block;
     padding: .15rem .55rem;
     border: 2px solid var(--amber);
+    border-radius: var(--round-s);
     color: var(--amber);
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    font-weight: 500;
-    letter-spacing: .2em;
+    font-family: var(--font-label);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .14em;
     text-transform: uppercase;
     transform: rotate(-2.5deg);
     opacity: .9;
   }
 
-  /* Recovered-record panel: dark translucent backing for legibility over the 3D layer */
+  /* Recovered-record panel: a pane of frosted glass over the film */
   .record-panel {
     position: relative;
-    padding: clamp(1.1rem, 2.6vw, 1.8rem);
-    background: var(--panel-solid);
-    border: 1px solid var(--rule);
-    box-shadow: 0 30px 60px -40px #000;
+    padding: clamp(1.3rem, 2.8vw, 2.2rem);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--round-l);
+    box-shadow: var(--glass-shine);
   }
-  .record-panel::before, .record-panel::after {
-    content: '';
-    position: absolute;
-    width: 14px; height: 14px;
-    border: 2px solid var(--amber);
-    pointer-events: none;
-  }
-  .record-panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-  .record-panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .record-panel .label { color: var(--amber-glow); }
 
   .ext-link { display: inline-flex; align-items: center; gap: .3rem; }
   .ext-link svg { flex: none; }

@@ -1,10 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SkillGroup } from '@/content/types';
 import { live, useWorld } from '@/components/three/store';
 import { useRelayout } from '@/components/live/relayout';
+import { titleEm } from '@/components/ui/title-em';
 import type { NeckState } from './neck-scene';
 import { writeTab } from './tab';
 import styles from './neck.module.css';
@@ -111,7 +112,7 @@ export function Neck({ groups, head, bar, foot, skip, hint }: { groups: SkillGro
             <div className="terminal__bar">{bar}</div>
             <div className="terminal__body">
               {groups.map((group, g) => (
-                <section className="terminal__group" key={group.id} data-group={g} style={{ '--chars': group.name.length } as CSSProperties} aria-labelledby={`skills-${group.id}`}>
+                <section className="terminal__group" key={group.id} data-group={g} style={titleEm(group.name)} aria-labelledby={`skills-${group.id}`}>
                   <h3 id={`skills-${group.id}`}>
                     <span className="terminal__id" aria-hidden="true">{String(g + 1).padStart(2, '0')}</span>
                     {group.name}

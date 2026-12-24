@@ -18,15 +18,30 @@
   transition: opacity .6s var(--ease-out);
 }
 .layer[data-ready='true'] .canvas { opacity: 1; }
-/* Keeps the name readable; lifts while the opening plays so the picture has the whole screen. */
+/* Keeps the name readable. Lifts while the opening plays, and as the name scrolls away: the panels bring their own glass. */
 .legibility {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, color-mix(in oklab, var(--void-deep) 58%, transparent) 0%, color-mix(in oklab, var(--void-deep) 20%, transparent) 34%, transparent 54%),
-    linear-gradient(0deg, color-mix(in oklab, var(--void-deep) 60%, transparent) 0%, transparent 34%);
+    linear-gradient(90deg, color-mix(in oklab, var(--void-deep) 50%, transparent) 0%, color-mix(in oklab, var(--void-deep) 16%, transparent) 34%, transparent 54%),
+    linear-gradient(0deg, color-mix(in oklab, var(--void-deep) 52%, transparent) 0%, transparent 34%);
+  opacity: var(--shade, 1);
   transition: opacity 1.2s var(--ease-out);
 }
 :global(html[data-intro='playing']) .legibility { opacity: 0; }
-.fade { position: absolute; inset: 0; background: #05090b; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .canvas, .legibility { transition: none; } }
+/* Going down, the street goes out of focus. --k: how far the next section has come up. */
+.focus {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: rgb(9 20 27 / calc(var(--k, 0) * .3));
+  -webkit-backdrop-filter: blur(calc(var(--k, 0) * 28px)) saturate(calc(1 + var(--k, 0) * .3));
+  backdrop-filter: blur(calc(var(--k, 0) * 28px)) saturate(calc(1 + var(--k, 0) * .3));
+}
+:global(html[data-tier='low']) .focus { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Below, the last picture stays behind the sections as a small, already blurred copy: glass that costs nothing. */
+.still { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s var(--ease-out); }
+.layer[data-still='true'] .still { opacity: 1; }
+/* Once it covers everything, the layers under it need not be put together any more. */
+.layer[data-still='true'] :is(.canvas, .focus, .legibility, .poster) { visibility: hidden; transition: visibility 0s .9s; }
+@media (prefers-reduced-motion: reduce) { .canvas, .legibility, .still { transition: none; } }

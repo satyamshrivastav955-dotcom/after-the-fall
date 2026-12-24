@@ -1,9 +1,10 @@
 /**
- * Music. Two kinds of entry:
+ * Music. Two kinds of entry; for each role the first one listed plays:
  * - `hosted`: files served from /public/audio/ that Satyam holds the rights to (his own recordings, or a licence
  *   that allows hosting on a public site). Each needs a line in docs/assets-ledger.md and a credit on /credits.
  * - `temp`: commercial reference tracks Satyam dropped in the repo root to cut the picture against
  *   (2026-12-20: "use the music … till then use it"; he sorts the music out before any deploy).
+ *   Since 2026-12-22 every role has a hosted track, so these only play if a hosted one is taken out.
  *   `npm run music:temp` (run by `predev`) copies them to public/audio/temp/, which is gitignored; this list is empty
  *   outside `next dev`, so they never reach a production bundle, and `postbuild` deletes out/audio/temp as well.
  *
@@ -34,7 +35,22 @@ export interface Track {
   temp?: boolean;
 }
 
-const hosted: Track[] = [];
+const CC_BY = 'CC BY 4.0';
+
+/*
+ * Three tracks by Kevin MacLeod (approved 2026-12-22), prepared by scripts/prepare-music.py. Beat grids measured from the
+ * files; the film's cuts fall within 20 ms of a beat:
+ * - Organic Grunge, film cut: sped up 1.6 % so that its bars are the film's (2.653 s). One bar through a phone speaker,
+ *   then the full riff on INTRO.hit.
+ * - Neo Western: 84.005 BPM, bars at 0.025 s + n × 2.857 s. It starts on bar 15 (42.88 s), nearly silent; its drums come in
+ *   at 43.59 and 45.02 s and the full groove at 45.74 s, which is the name (INTRO.card). The next bar is INTRO.hero.
+ * - ZigZag: 80 BPM, from the top.
+ */
+const hosted: Track[] = [
+  { id: 'organic-grunge', role: 'opening', src: '/audio/organic-grunge-film.mp3', title: 'Organic Grunge', performer: 'Kevin MacLeod', licence: CC_BY, start: 0, gain: 0.59 },
+  { id: 'neo-western', role: 'reveal', src: '/audio/neo-western.mp3', title: 'Neo Western', performer: 'Kevin MacLeod', licence: CC_BY, start: 42.879, gain: 0.49 },
+  { id: 'zigzag', role: 'underground', src: '/audio/zigzag.mp3', title: 'ZigZag', performer: 'Kevin MacLeod', licence: CC_BY, start: 0, gain: 0.55 },
+];
 
 /*
  * Beat grids measured from the files (ffmpeg → onset flux, 2026-12-20):

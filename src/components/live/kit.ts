@@ -30,7 +30,7 @@ export const rgba = (hex: string, a: number) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 };
-export const mono = (px: number, weight = 400) => `${weight} ${px}px "IBM Plex Mono", monospace`;
+export const sans = (px: number, weight = 500) => `${weight} ${px}px Manrope, system-ui, sans-serif`;
 
 export function line(c: CanvasRenderingContext2D, points: readonly (readonly [number, number])[], close = false) {
   c.beginPath();

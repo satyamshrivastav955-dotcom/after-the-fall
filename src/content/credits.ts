@@ -12,6 +12,8 @@ export interface Credit {
   source: string;
   url: string;
   licence: 'CC0' | 'CC-BY 4.0' | 'CC-BY 3.0' | 'OFL-1.1' | 'MIT' | string;
+  /** Link to the licence text. Required for CC-BY. */
+  licenceUrl?: string;
   /** Where it appears, e.g. "Dead City environment". */
   usedIn: string;
   /** What was changed, if anything. Required by CC-BY when the asset was modified. */
@@ -73,10 +75,18 @@ export const credits: Credit[] = [
   },
 ];
 
+const CC_BY = { licence: 'Creative Commons: By Attribution 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', creator: 'Kevin MacLeod', source: 'incompetech.com' };
+
+/** Music in public/audio/ (src/content/audio.ts), prepared by scripts/prepare-music.py. */
+export const musicCredits: Credit[] = [
+  { ...CC_BY, asset: '“Organic Grunge”', url: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200001', usedIn: 'The opening film', modifications: 'A 27-second cut, sped up by 1.6 %; the first bar is filtered to sound like a phone speaker; faded in and out.' },
+  { ...CC_BY, asset: '“Neo Western”', url: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100615', usedIn: 'The name reveal, the Dead City and the guitar neck', modifications: 'Compressed for the web; volume and tone follow the scroll.' },
+  { ...CC_BY, asset: '“ZigZag”', url: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600049', usedIn: 'From the projects down to the last horizon', modifications: 'Compressed for the web; volume and tone follow the scroll.' },
+];
+
 /** Typefaces are self-hosted via @fontsource; all four are SIL Open Font License 1.1. */
 export const fontCredits: Credit[] = [
-  { asset: 'Barlow Condensed', creator: 'Jeremy Tribby', source: 'Google Fonts via Fontsource', url: 'https://fonts.google.com/specimen/Barlow+Condensed', licence: 'OFL-1.1', usedIn: 'Display type' },
-  { asset: 'IBM Plex Sans', creator: 'IBM / Mike Abbink', source: 'Google Fonts via Fontsource', url: 'https://fonts.google.com/specimen/IBM+Plex+Sans', licence: 'OFL-1.1', usedIn: 'Body type' },
-  { asset: 'IBM Plex Mono', creator: 'IBM / Mike Abbink', source: 'Google Fonts via Fontsource', url: 'https://fonts.google.com/specimen/IBM+Plex+Mono', licence: 'OFL-1.1', usedIn: 'Technical labels' },
+  { asset: 'Syne', creator: 'Bonjour Monde, Lucas Descroix', source: 'Google Fonts via Fontsource', url: 'https://fonts.google.com/specimen/Syne', licence: 'OFL-1.1', usedIn: 'Titles, and the signs in the film' },
+  { asset: 'Manrope', creator: 'Mikhail Sharanda, Mirko Velimirovic', source: 'Google Fonts via Fontsource', url: 'https://fonts.google.com/specimen/Manrope', licence: 'OFL-1.1', usedIn: 'Text and labels' },
   { asset: 'Caveat', creator: 'Impallari Type', source: 'Google Fonts via Fontsource', url: 'https://fonts.google.com/specimen/Caveat', licence: 'OFL-1.1', usedIn: 'Handwritten annotations' },
 ];

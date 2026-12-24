@@ -43,11 +43,19 @@ Rules: CC0 first. CC-BY only when clearly better, and then the creator is credit
 
 ## Fonts
 
-Self-hosted via @fontsource, all SIL OFL 1.1: Barlow Condensed, IBM Plex Sans, IBM Plex Mono, Caveat (already listed in `src/content/credits.ts`).
+Self-hosted via @fontsource, all SIL OFL 1.1 and listed in `src/content/credits.ts`: Syne (titles), Manrope (text and labels), Caveat (handwriting). Until 2026-12-24 the site used Barlow Condensed, IBM Plex Sans and IBM Plex Mono; Satyam found that they did not suit it.
 
 ## Audio
 
-No third-party audio is shipped. M2's sound is synthesised in the browser with the Web Audio API (`src/components/audio/engine.ts`): rain and wind from filtered noise, the 50 Hz hum, the machine rumble, every cue, a generated reverb impulse, and the pad the opening uses when there is no opening track. Music files go in `public/audio/` and are listed in `src/content/audio.ts` (`hosted`) only once Satyam confirms he has the rights (own recording or a licence that allows hosting). Songs he does not own are not hosted; they can only appear through the click-to-load Spotify embed.
+**Music, shipped since 2026-12-22.** Three tracks by Kevin MacLeod (incompetech.com), CC BY 4.0, approved by Satyam and credited on `/credits`. The originals are in `music-src/` (gitignored); `scripts/prepare-music.py` makes the web versions.
+
+| Track | Role | File | Change |
+|---|---|---|---|
+| [Organic Grunge](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200001) | opening | `organic-grunge-film.mp3`, 0.54 MB | 27 s cut, 1.6 % faster, first bar through a phone speaker, fades |
+| [Neo Western](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100615) | reveal, Dead City, guitar neck | `neo-western.mp3`, 2.33 MB | 128 kbit/s |
+| [ZigZag](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600049) | from the projects on | `zigzag.mp3`, 3.60 MB | 128 kbit/s |
+
+Everything else is synthesised in the browser with the Web Audio API (`src/components/audio/engine.ts`): rain and wind from filtered noise, the 50 Hz hum, the machine rumble, every cue, a generated reverb impulse, and the pad the opening falls back to when its track does not load. Songs Satyam does not own are not hosted; they can only appear through the click-to-load Spotify embed.
 
 **Local temp tracks (not cleared, never shipped).** Satyam supplied these on 2026-12-20 to cut the picture against until he sorts out the music before deploying.
 

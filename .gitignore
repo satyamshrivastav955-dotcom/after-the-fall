@@ -58,3 +58,5 @@ next-env.d.ts
 /*.webp
 # their local copies for `next dev` (npm run music:temp); postbuild deletes out/audio/temp
 /public/audio/temp/
+# originals of the licensed tracks (scripts/prepare-music.py); the web versions in public/audio/ are committed
+/music-src/

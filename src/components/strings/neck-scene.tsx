@@ -352,8 +352,7 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
   const low = tier === 'low';
   return (
     <>
-      <color attach="background" args={['#05090c']} />
-      <fog attach="fog" args={['#05090c', 22, 84]} />
+      <fog attach="fog" args={['#070c12', 22, 84]} />
       <Environment resolution={low ? 64 : 256} frames={1}>
         <Lightformer form="rect" intensity={5} color="#bfe0ea" position={[-6, 8, -6]} rotation-x={Math.PI / 2} scale={[2.4, 22, 1]} />
         <Lightformer form="rect" intensity={3.4} color="#ffb765" position={[9, 3, 2]} rotation-y={-Math.PI / 2} scale={[14, 1.4, 1]} />
@@ -411,7 +410,7 @@ export default function NeckScene({ active, tier, onReady, ...rest }: { notes: T
   return (
     <Canvas
       dpr={tier === 'high' ? [1, 1.75] : tier === 'medium' ? [1, 1.35] : [1, 1.15]}
-      gl={{ antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }}
+      gl={{ antialias: true, powerPreference: 'high-performance', alpha: true, stencil: false }}
       camera={{ fov: 34, near: 0.1, far: 140, position: [0.4, 13, 17] }}
       frameloop={active ? 'always' : 'never'}
       onCreated={({ gl }) => {

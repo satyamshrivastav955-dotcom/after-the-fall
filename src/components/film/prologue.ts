@@ -8,7 +8,7 @@ import { giant, k7, lens, toaster, vacuum } from './cast';
 import { chase, chaseSets } from './chase';
 import { paintCar, paintCity, paintGround, paintPanes, paintRubble, type City } from './city';
 import { entrance, nightSets, silence } from './night';
-import { beam, black, camera, DISPLAY, io, kick, out, span, wash } from './shots';
+import { beam, black, camera, PRINT, io, kick, out, span, wash } from './shots';
 import { at, cels, drift, emit, figure, glow, mix, paint, puff, put, sky, solid, vapour, vignette, type Film } from './stage';
 import { screens } from './watchers';
 
@@ -38,18 +38,18 @@ function buildHome() {
   });
   const chrome = paint(600, 1200, 1, (c) => {
     c.fillStyle = '#e8eef3'; c.fillRect(0, 0, 600, 262); c.fillRect(0, 880, 600, 320);
-    c.fillStyle = '#14222c'; c.font = `700 62px ${DISPLAY}`; c.fillText("We've updated", 56, 128); c.fillText('our terms', 56, 190);
-    c.fillStyle = '#6d818f'; c.font = `500 30px ${DISPLAY}`; c.fillText('Page 1 of 4,812', 56, 238);
+    c.fillStyle = '#14222c'; c.font = `700 58px ${PRINT}`; c.fillText("We've updated", 54, 124); c.fillText('our terms', 54, 190);
+    c.fillStyle = '#6d818f'; c.font = `500 28px ${PRINT}`; c.fillText('Page 1 of 4,812', 56, 238);
     c.fillStyle = '#1f6bff'; c.beginPath(); c.roundRect(48, 930, 504, 118, 59); c.fill();
-    c.fillStyle = '#fff'; c.font = `700 54px ${DISPLAY}`; c.textAlign = 'center'; c.fillText('Accept all', 300, 1007);
-    c.fillStyle = '#93a5b1'; c.font = `500 32px ${DISPLAY}`; c.fillText('Read them first', 300, 1112);
+    c.fillStyle = '#fff'; c.font = `700 48px ${PRINT}`; c.textAlign = 'center'; c.fillText('Accept all', 300, 1007);
+    c.fillStyle = '#93a5b1'; c.font = `500 30px ${PRINT}`; c.fillText('Read them first', 300, 1112);
   });
   const thanks = paint(600, 1200, 1, (c) => {
     const g = c.createRadialGradient(300, 470, 40, 300, 500, 800); g.addColorStop(0, '#ff4a33'); g.addColorStop(0.5, '#c4131a'); g.addColorStop(1, '#4b0509');
     c.fillStyle = g; c.fillRect(0, 0, 600, 1200);
     c.fillStyle = '#1b0305'; c.beginPath(); c.arc(300, 470, 170, 0, TAU); c.fill();
     c.fillStyle = '#ff5a40'; c.beginPath(); c.arc(300, 470, 92, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(300, 470, 36, 0, TAU); c.fill();
-    c.textAlign = 'center'; c.fillStyle = '#ffe9e2'; c.font = `700 78px ${DISPLAY}`; c.fillText('Thank you', 300, 800); c.font = `500 48px ${DISPLAY}`; c.fillText('for accepting.', 300, 862);
+    c.textAlign = 'center'; c.fillStyle = '#ffe9e2'; c.font = `700 74px ${PRINT}`; c.fillText('Thank you', 300, 800); c.font = `500 44px ${PRINT}`; c.fillText('for accepting.', 300, 862);
   });
   // The wall of the building, 7 x 12 flats, with a hole where our window is.
   const [px, py] = [1400, 900];

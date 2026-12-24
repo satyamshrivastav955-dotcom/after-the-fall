@@ -12,7 +12,9 @@ export const camera = (f: Film, cx: number, cy: number, zoom: number, draw: () =
 const flat = (f: Film, draw: () => void) => { const k = f.c.canvas.height / 1000; f.c.save(); f.c.setTransform(k, 0, 0, k, 0, 0); draw(); f.c.restore(); };
 export const wash = (f: Film, color: string, a: number) => { if (a > 0.002) flat(f, () => { f.c.fillStyle = rgba(color, Math.min(1, a)); f.c.fillRect(0, 0, f.W, 1000); }); };
 export const black = (f: Film, a: number) => { if (a <= 0.002) return; solid(f, (c) => { const m = c.globalAlpha; c.globalAlpha = Math.min(1, a); c.fillStyle = '#030506'; c.fillRect(-50, -50, f.W + 100, 1100); c.globalAlpha = m; }); };
-export const DISPLAY = '"Barlow Condensed", "Arial Narrow", sans-serif';
+/** Lettering inside the picture: signs and titles, and everything the machines print small. */
+export const DISPLAY = 'Syne, "Arial Black", sans-serif';
+export const PRINT = 'Manrope, system-ui, sans-serif';
 export function beam(f: Film, x: number, y: number, len: number, a: number, color: string, power: number) {
   const { c } = f;
   c.save(); c.translate(x, y); c.rotate(a); c.globalCompositeOperation = 'lighter';

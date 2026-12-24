@@ -1,8 +1,9 @@
 /* 02 · the guitar neck. Without data-live="true" this file adds almost nothing: the skills are a plain section. */
 .stage { padding-block: clamp(4rem, 10vw, 8rem); }
 
-.track[data-live='true'] { position: relative; background: #05090c; }
-.track[data-live='true'] .stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
+/* The neck floats over the blurred night street (film-mount.tsx), behind a dark pane. */
+.track[data-live='true'] { position: relative; border-radius: 2rem 2rem 0 0; box-shadow: inset 0 1px 0 var(--glass-edge); background: rgb(6 12 17 / .5); }
+.track[data-live='true'] .stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; overflow: hidden; border-radius: inherit; }
 .canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s var(--ease-out); }
 .canvas > div { position: absolute; inset: 0; }
 .track[data-ready='true'] .canvas { opacity: 1; }
@@ -11,8 +12,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 90% at 50% 62%, transparent 45%, rgb(3 6 8 / .72) 100%),
-    linear-gradient(180deg, rgb(4 8 11 / .9) 0%, rgb(4 8 11 / .35) 34%, transparent 52%);
+    radial-gradient(120% 90% at 50% 62%, transparent 52%, rgb(3 6 8 / .45) 100%),
+    linear-gradient(180deg, rgb(4 8 11 / .6) 0%, rgb(4 8 11 / .22) 34%, transparent 52%);
 }
 
 /* Notes on the strings: labels pinned by neck-scene.tsx. */
@@ -21,17 +22,17 @@
   position: absolute;
   top: 0;
   left: 0;
-  padding: .34rem .7rem .38rem;
-  max-width: 22ch;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: .02em;
+  padding: .45rem .9rem .5rem;
+  max-width: 24ch;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
   text-align: center;
   color: var(--dust);
-  background: rgb(5 9 12 / .78);
-  border-bottom: 2px solid var(--amber);
+  background: rgb(20 36 45 / .72);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--round-m);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22);
   will-change: transform, opacity;
 }
 .chip[data-on='false'] { display: none; }
@@ -47,7 +48,7 @@
 /* The section head gives way to the first group's title. */
 .track[data-live='true'] .head { transition: opacity .5s, transform .7s var(--ease-out); }
 .track[data-live='true']:not([data-group='-1']) .head { opacity: 0; transform: translateY(-2rem); visibility: hidden; transition: opacity .4s, transform .5s, visibility 0s .5s; }
-.skip { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: .8rem; font-family: var(--font-mono); font-size: .78rem; letter-spacing: .06em; color: var(--amber-glow); }
+.skip { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: .8rem; font-size: .92rem; font-weight: 600; color: var(--amber-glow); }
 
 .track[data-live='true'] .readout { position: absolute; inset: 0 0 auto; margin: 0; border: 0; background: none; }
 .track[data-live='true'] .readout > :global(.terminal__bar) { justify-content: flex-start; padding: 0; border: 0; transition: opacity .4s; }
@@ -72,17 +73,18 @@
   align-items: flex-start;
   gap: .12em;
   font-family: var(--font-display);
-  /* One line, whatever the title: Barlow Condensed capitals run about .47em each. */
-  font-size: min(12.5vw, 22vh, 11.5rem, calc((min(100vw - var(--gutter) * 2, var(--content-max))) / (var(--chars) * .47 + .4)));
+  /* One line, whatever the title (title-em.ts); the number beside it takes the last 2rem. */
+  font-size: min(8vw, 14vh, 6.6rem, calc((min(100vw - var(--gutter) * 2, var(--content-max)) - 2rem) / var(--em)));
   white-space: nowrap;
-  font-weight: 700;
-  line-height: .9;
-  letter-spacing: -.012em;
+  text-transform: uppercase;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
   color: var(--dust);
 }
-.track[data-live='true'] .readout :global(.terminal__id) { margin: .5em 0 0; padding: 0; font-size: .13em; font-weight: 500; line-height: 1; color: var(--amber-glow); background: none; order: 2; }
-.track[data-live='true'] .readout :global(.terminal__items) { gap: .3rem 1.1rem; margin-top: 1.1rem; max-width: 62rem; }
-.track[data-live='true'] .readout :global(.terminal__items) li { padding: 0; border: 0; font-size: clamp(.8rem, 1.1vw, 1rem); color: color-mix(in oklab, var(--dust) 58%, #05090c); transition: color .5s, text-shadow .9s; }
+.track[data-live='true'] .readout :global(.terminal__id) { margin: .35rem 0 0 .3rem; padding: 0; font-size: .85rem; font-weight: 600; letter-spacing: 0; line-height: 1; color: var(--amber-glow); background: none; order: 2; }
+.track[data-live='true'] .readout :global(.terminal__items) { gap: .4rem 1.4rem; margin-top: 1.2rem; max-width: 64rem; }
+.track[data-live='true'] .readout :global(.terminal__items) li { padding: 0; border: 0; font-size: clamp(.95rem, 1.2vw, 1.1rem); font-weight: 500; color: color-mix(in oklab, var(--dust) 68%, #05090c); transition: color .5s, text-shadow .9s; }
 .track[data-live='true'] .readout :global(.terminal__items) li[data-on='true'] { color: #ffd6a0; text-shadow: 0 0 18px rgb(255 178 92 / .65); }
 .track[data-live='true'] .readout > :global(.terminal__foot) { display: none; }
 
@@ -90,9 +92,7 @@
   position: fixed;
   left: var(--gutter);
   bottom: 1.6rem;
-  font-family: var(--font-mono);
-  font-size: .72rem;
-  letter-spacing: .08em;
+  font-size: .86rem;
   color: color-mix(in oklab, var(--dust) 72%, #05090c);
   transition: opacity .6s;
 }
@@ -100,8 +100,11 @@
 .track[data-live='true']:not([data-group='-1'], [data-group='0']) .hint { opacity: 0; }
 
 @media (max-width: 700px) {
-  .chip { font-size: 1.15rem; }
-  .track[data-live='true'] .readout :global(.terminal__bar) { font-size: .6rem; letter-spacing: .08em; }
+  .chip { font-size: 1rem; }
+  .track[data-live='true'] .readout :global(.terminal__bar) { font-size: .74rem; line-height: 1.35; }
+  /* Titles may wrap here, below the two lines of the record's label. */
+  .track[data-live='true'] .readout :global(.terminal__group) { inset-block-start: 3.2rem; }
+  .track[data-live='true'] .readout :global(.terminal__group) h3 { white-space: normal; font-size: min(9.5vw, calc((100vw - var(--gutter) * 2) / var(--em-word))); }
   .track[data-live='true'] .readout :global(.terminal__items) { gap: .2rem .8rem; margin-top: .8rem; }
 }
 @media (max-width: 899px) { .track[data-live='true'] :global(.terminal__id) { display: none; } }

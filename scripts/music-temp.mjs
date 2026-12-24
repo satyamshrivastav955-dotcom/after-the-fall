@@ -1,8 +1,8 @@
 // Local temp music (src/content/audio.ts › temp). Two modes:
 //   node scripts/music-temp.mjs          copy the reference MP3s from the repo root into public/audio/temp/
-//   node scripts/music-temp.mjs --strip  delete out/audio/temp after `next build` and fail if any .mp3 is left in out/
+//   node scripts/music-temp.mjs --strip  delete out/audio/temp after `next build` and fail if out/ holds an .mp3 that is not a hosted, licensed track
 // public/audio/temp/ and /*.mp3 are gitignored: these recordings are not cleared for hosting.
-import { copyFile, mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,12 +47,14 @@ async function strip() {
   const out = path.join(root, 'out');
   await rm(path.join(out, 'audio', 'temp'), { recursive: true, force: true });
   if (await size(out) < 0) return;
-  const left = await findMp3(out);
+  // Hosted tracks are the ones src/content/audio.ts names directly under /audio/; each needs a credit on /credits.
+  const listed = new Set([...(await readFile(path.join(root, 'src', 'content', 'audio.ts'), 'utf8')).matchAll(/'\/audio\/([\w-]+\.mp3)'/g)].map((m) => m[1]));
+  const left = (await findMp3(out)).filter((file) => path.dirname(file) !== path.join(out, 'audio') || !listed.has(path.basename(file)));
   if (left.length) {
     console.error(`music:temp  MP3s left in out/ (not cleared for hosting):\n  ${left.join('\n  ')}`);
     process.exit(1);
   }
-  console.log('music:temp  out/ has no temp music');
+  console.log(`music:temp  out/ has no temp music (${listed.size} licensed tracks)`);
 }
 
 await (process.argv.includes('--strip') ? strip() : copy());

@@ -25,7 +25,7 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.intro === 'gate' && document.documentElement.dataset.world === 'ready', null, { timeout: 45_000 }).catch(() => { throw new Error('The entry gate never came up. On a slow or throttled machine the page needs over 4 s to start and then skips the opening; try again on mains power.'); });
   await page.waitForFunction(() => {
     const s = window.__atfSound;
-    return s && [...s.decks.values()].every((d) => d.el.readyState >= 3 || d.track.role === 'underground');
+    return s && [...s.decks.values()].every((d) => d.el.readyState >= 3 || d.track.role !== 'opening');
   }, null, { timeout: 60_000 });
 
   await page.evaluate((introSeconds) => {

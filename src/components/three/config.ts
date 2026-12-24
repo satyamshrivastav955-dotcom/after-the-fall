@@ -32,8 +32,8 @@ export const PALETTE = {
 /**
  * Opening timeline in seconds. The picture is components/film; the copy and the sound cues follow the same numbers.
  *
- * Cut to the music (src/content/audio.ts has the beat grids). With its `start` at 3.36 s the opening track's hi-hats
- * tick under the first shot and its first riff chord is `hit`. Its bars are 2.654 s: 5.31 / 7.96 (the street) / 10.61
+ * Cut to the music (src/content/audio.ts has the beat grids). The opening track plays one bar through the phone in the
+ * first shot, and its full riff comes in on `hit`. Its bars are 2.654 s: 5.31 / 7.96 (the street) / 10.61
  * (the machine) / 13.27 (the roofs) / 15.92 (the leap) / 18.57 (its eye), and it tape-stops into the blackout.
  * Then 2.6 s of rain and nothing else. The reveal track drops on `pulse`; its bars land on `card` (the name) and
  * `hero` (the page). Without music the same beats still read.

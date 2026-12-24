@@ -1,4 +1,4 @@
-import { clamp, ease, glow, halo, hash, lerp, line, mono, noise, rgba, smooth, TAU, type Draw } from './kit';
+import { clamp, ease, glow, halo, hash, lerp, line, sans, noise, rgba, smooth, TAU, type Draw } from './kit';
 
 /** Face Blockchain: a face read line by line, its digest linked into a chain. Touch a block and everything after it breaks. */
 export function face(): Draw {
@@ -86,12 +86,12 @@ export function face(): Draw {
       if (i) { line(c, [[x - step + size / 2, y], [x - size / 2, y]]); c.setLineDash(bad ? [3, 6] : []); c.lineWidth = 3; c.strokeStyle = rgba(color, a); c.stroke(); c.setLineDash([]); }
       c.textAlign = 'center'; c.fillStyle = rgba(color, a);
       const px = Math.max(9, r * 0.034);
-      c.font = mono(px, 500);
+      c.font = sans(px, 500);
       const h = digest(i + (bad ? 90 + Math.floor(t * 9) : a < 1 ? Math.floor(t * 24) * 7 : 0));
       c.fillText(h.slice(0, 4), x, y - 2 + wob); c.fillText(h.slice(4), x, y + px * 1.15 + wob);
       c.textAlign = 'left';
     }
-    if (broken >= 0) { c.font = mono(Math.max(12, r * 0.045), 600); c.textAlign = 'center'; c.fillStyle = BAD; c.fillText('DIGEST DOES NOT MATCH', cx, y - size * 0.78); c.textAlign = 'left'; }
+    if (broken >= 0) { c.font = sans(Math.max(12, r * 0.045), 600); c.textAlign = 'center'; c.fillStyle = BAD; c.fillText('DIGEST DOES NOT MATCH', cx, y - size * 0.78); c.textAlign = 'left'; }
   };
 }
 
@@ -118,7 +118,7 @@ export function orbit(): Draw {
         c.strokeStyle = rgba(HUES[i], front ? 0.75 : 0.28); c.lineWidth = front ? 1.6 : 1; c.stroke();
         if (!front) return;
         const [x, y] = at(R(i), 2.62 - i * 0.12);
-        c.font = mono(Math.max(11, r * 0.036), 600);
+        c.font = sans(Math.max(11, r * 0.036), 600);
         const wide = c.measureText(name).width + 14;
         c.fillStyle = '#120d2e'; c.fillRect(x - wide / 2, y - 9, wide, 18);
         c.fillStyle = HUES[i]; c.textAlign = 'center'; c.fillText(name, x, y + 4); c.textAlign = 'left';
@@ -135,7 +135,7 @@ export function orbit(): Draw {
         const [x, y] = at(radius, m.a);
         c.fillStyle = HUES[m.stage]; c.beginPath(); c.arc(x, y, size, 0, TAU); c.fill();
         halo(c, x, y, m.s * 3.4, HUES[m.stage], 0.35);
-        if (m.back > 0) { c.font = mono(11, 500); c.fillStyle = '#fff'; c.fillText('REVISION', x + 12, y - 10); }
+        if (m.back > 0) { c.font = sans(11, 500); c.fillStyle = '#fff'; c.fillText('REVISION', x + 12, y - 10); }
       });
     };
     moons.forEach((m, i) => {
@@ -151,7 +151,7 @@ export function orbit(): Draw {
     draw(false);
     halo(c, cx, cy, r * 0.42, '#ffb45c', 0.55);
     c.fillStyle = '#ffd79a'; c.beginPath(); c.arc(cx, cy, r * 0.12, 0, TAU); c.fill();
-    c.font = mono(Math.max(10, r * 0.034), 600); c.fillStyle = '#2a1430'; c.textAlign = 'center'; c.fillText('PROJECT', cx, cy + 4); c.textAlign = 'left';
+    c.font = sans(Math.max(10, r * 0.034), 600); c.fillStyle = '#2a1430'; c.textAlign = 'center'; c.fillText('PROJECT', cx, cy + 4); c.textAlign = 'left';
     draw(true);
     // Two tasks too close on one orbit: overlapping deadlines.
     let shown = 0;
@@ -165,7 +165,7 @@ export function orbit(): Draw {
       const [mx, my] = [(ax + bx) / 2, (ay + by) / 2];
       const pulse = 0.5 + 0.5 * Math.sin(t * 12);
       c.beginPath(); c.arc(mx, my, 30 + pulse * 8, 0, TAU); glow(c, '#ff5a3c', 2, 0.7 + 0.3 * pulse);
-      c.font = mono(12, 600); c.fillStyle = '#ff8a6e'; c.fillText('DEADLINE CONFLICT', mx + 46, my + 4);
+      c.font = sans(12, 600); c.fillStyle = '#ff8a6e'; c.fillText('DEADLINE CONFLICT', mx + 46, my + 4);
     }
   };
 }
@@ -282,7 +282,7 @@ export function reprocheck(): Draw {
         line(c, [[x0 - 20, y], [x0 + size + 20, y]]); c.strokeStyle = rgba('#ffffff', 0.55); c.lineWidth = 1; c.stroke();
         halo(c, x, y, s * 3, '#ffffff', 0.7); c.fillStyle = '#fff'; c.fillRect(x - 7, y - 11, 14, 22);
       }
-      c.font = mono(px, 600); c.fillStyle = rgba(PAPER, 1 - merge); c.textAlign = 'center';
+      c.font = sans(px, 600); c.fillStyle = rgba(PAPER, 1 - merge); c.textAlign = 'center';
       c.fillText(side < 0 ? 'BUILD A' : 'BUILD B', x0 + size / 2, y0 - 24);
       c.fillText('exit 0 ✓', x0 + size / 2, y0 + size + 24 + px * 0.6); c.textAlign = 'left';
     });
@@ -297,7 +297,7 @@ export function reprocheck(): Draw {
         c.fillStyle = DRIFT; c.fillRect(x - s / 2 + 1, y - s / 2 + 1, s - 2, s - 2);
         c.strokeStyle = rgba(DRIFT, 0.5 + 0.5 * Math.sin(t * 6 + i)); c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, s * 1.15, 0, TAU); c.stroke();
       });
-      c.textAlign = 'center'; c.font = mono(px * 1.25, 600); c.fillStyle = rgba(DRIFT, sweep); c.fillText('BOTH PASSED. NOT THE SAME.', cx, y0 + size + 46); c.textAlign = 'left';
+      c.textAlign = 'center'; c.font = sans(px * 1.25, 600); c.fillStyle = rgba(DRIFT, sweep); c.fillText('BOTH PASSED. NOT THE SAME.', cx, y0 + size + 46); c.textAlign = 'left';
     }
   };
 }
