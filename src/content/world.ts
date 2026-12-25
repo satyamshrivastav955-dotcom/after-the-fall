@@ -67,6 +67,13 @@ export const gate = {
   waiting: 'Recovering signal…',
   skip: 'Skip intro',
   resume: 'Résumé',
+  /** The robot check: a joke, K-7 fails it three times. Nothing depends on it. */
+  check: {
+    label: 'I am not a robot',
+    spoken: 'I am not a robot (just for fun, you can skip this)',
+    verdicts: ['Nice try.', 'Still a robot.', 'Nice moustache.'],
+    human: 'Human. Probably.',
+  },
 } as const;
 
 /**
@@ -113,6 +120,8 @@ export const neck = {
 /** Chapter 6: caption under every project scene. */
 export const forge = {
   note: 'Illustration, not a screenshot',
+  /** Beside the index: true of the lamps drawn there (live/camp.ts). */
+  lamps: 'Every project you open lights a lamp.',
 } as const;
 
 /** Chapter 7: what the skyline shows. True of the drawing, see lib/weeks.ts. */
@@ -130,17 +139,20 @@ export const locations = [
 
 export type LocationId = (typeof locations)[number]['id'];
 
-/** In-universe designations, a presentation layer only. The real project name is always shown beside them. */
-export const designations: Record<string, string> = {
-  'graphql-sentinel': 'Security system protecting the underground network',
-  argus: 'Autonomous visual surveillance and intelligence system',
-  'hybrid-ai-nids': 'Threat-detection infrastructure',
-  reprocheck: 'System verification and diagnostic tools',
-  callshield: 'Impersonation interception relay',
-  'nexus-1': 'Field manipulator unit',
-  'face-blockchain': 'Provenance ledger',
-  taskorbit: 'Settlement work-order system',
-  'student-intelligence': 'Apprentice assessment engine',
+/**
+ * What each system did for the camp: the story that runs through the Forge. Fiction, always tagged, and always under
+ * the real name, the real description and the real evidence. K-7 acts it out in the scene above (live/scenes-*.ts).
+ */
+export const campLog: Record<string, string> = {
+  argus: 'Kept the night watch. Filed K-7 under toasters, once.',
+  callshield: 'Took a call from someone who was definitely a human. Hung up.',
+  'graphql-sentinel': 'A robot asked for one thing. The rest was hiding inside it.',
+  'hybrid-ai-nids': 'Something was crawling in the cables. Now it has a name.',
+  'nexus-1': 'The first machine since the war that did as it was told.',
+  'face-blockchain': 'Two people said they were the cook. One of them was.',
+  taskorbit: 'Everybody in camp got a job. K-7 got a planet.',
+  'student-intelligence': 'The camp school. K-7 is repeating a year.',
+  reprocheck: 'We built the power core twice. Only one of them hums.',
 };
 
 export const recordLabels = {

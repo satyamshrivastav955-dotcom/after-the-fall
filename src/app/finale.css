@@ -2,6 +2,8 @@
 
 .archive { background: #0b0f12; }
 .archive h3, .horizon__title { font-weight: 800; font-size: max(min(7vw, 1.7rem), min(4.4vw, 3.9rem)); line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+/* K-7, standing on a heading (live/sticker.tsx). */
+.mascot { display: none; }
 .archive-lore { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin-top: .8rem; }
 
 /* ---------- Wins: gig posters ---------- */
@@ -91,6 +93,17 @@
 .dawn[data-live='true'] .dawn__line { position: relative; padding-top: calc(var(--nav-h) + 7vh); }
 .dawn[data-live='true'] .dawn__line > :last-child { color: #fff6df; clip-path: inset(-10% calc((1 - (var(--p, 0) - .3) * 2.6) * 100%) -10% 0); }
 
+/* Without the pinned wall and crate he stands on the first poster and the first record, facing them. */
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .wall__block:has(.mascot), .crate__head:has(.mascot) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  :is(.wall__block, .crate__head):has(.mascot) > h3 { grid-column: 1 / -1; }
+  .mascot { display: block; grid-area: 2 / 2; align-self: end; width: 8.5rem; height: 8.4rem; margin: -3.2rem -.8rem 0 -2rem; transform: scaleX(-1); }
+  .mascot--crate { margin-top: -.6rem; }
+  .archive-lore { align-self: start; }
+  .wall__block:has(.mascot) .posters { grid-column: 1 / -1; margin-top: 0; }
+  .crate__head:has(.mascot) + .crate__records { margin-top: 0; }
+}
+
 @media (min-width: 900px) and (min-height: 560px) {
   /* The posters fly in, turn and stick. */
   .wall[data-live='true'] { height: 270vh; padding: 0; }
@@ -99,6 +112,7 @@
   .wall[data-live='true'] .section-head { max-width: 38%; }
   .wall[data-live='true'] .wall__block { position: absolute; inset: auto 0 2.5rem 0; margin: 0; }
   .wall[data-live='true'] .wall__block > h3 { max-width: 40%; font-size: min(3vw, 3.2rem); }
+  .wall[data-live='true'] .mascot--wall { display: block; width: 13rem; height: min(27vh, 15rem); margin: 0 0 -.35rem 1rem; }
   .wall[data-live='true'] :is(.poster, .poster__burst) { will-change: transform; }
   .wall[data-live='true'] .posters { position: absolute; right: 0; bottom: 0; width: 60%; height: 76vh; margin: 0; display: block; }
   .wall[data-live='true'] .poster {
@@ -115,6 +129,7 @@
   .crate[data-live='true'] .crate__stage { position: sticky; top: 0; height: 100vh; padding: 0 var(--gutter); overflow: hidden; perspective: 1500px; perspective-origin: 64% 10%; background: radial-gradient(ellipse at 64% 45%, #4a3322, #14100d 62%); }
   .crate[data-live='true'] .crate__head { position: absolute; left: var(--gutter); bottom: 9vh; width: 34vw; }
   .crate[data-live='true'] .crate__head h3 { font-size: 2.7vw; }
+  .crate[data-live='true'] .mascot--crate { display: block; position: absolute; left: 15vw; bottom: calc(100% - 19vh - 1.4rem); width: 13rem; height: min(27vh, 15rem); }
   .crate[data-live='true'] .crate__now { display: block; font-family: var(--font-display); font-weight: 800; font-size: 19vh; line-height: 1; color: transparent; -webkit-text-stroke: 2px rgb(216 208 189 / .4); margin-bottom: 1.6rem; }
   .crate[data-live='true'] :is(.sleeve, .sleeve__disc) { will-change: transform; }
   .crate[data-live='true'] .sleeve[data-on='false'] .sleeve__disc { visibility: hidden; }

@@ -8,10 +8,11 @@ import { sound } from '@/components/audio/engine';
 import { clamp, damp, seeded, smooth } from '@/components/three/scene/math';
 import type { Tier } from '@/components/three/quality';
 import { live, world } from '@/components/three/store';
+import { makeRider, type Spot } from './rider';
 import { midi, type TabNote } from './tab';
 
 /**
- * The guitar neck the visitor flies along (units: centimetres, strings along z, the pick at z 0). Everything is
+ * The guitar neck the visitor flies along (units: centimetres, strings along z, the pick at PICK). Everything is
  * built here: rosewood board, frets, inlays and six steel strings that really vibrate (a standing wave in the
  * vertex shader, plus the blurred envelope the eye sees). Skills arrive as notes on the strings.
  */
@@ -21,6 +22,8 @@ export interface NeckState {
   t: number;
   /** DOM chips to pin to the notes. */
   chips: (HTMLElement | null)[];
+  /** The sheet K-7 is drawn on (rider.ts). */
+  unit: HTMLCanvasElement | null;
   onHit: (note: TabNote, on: boolean) => void;
 }
 
@@ -30,6 +33,7 @@ const FAR = -92;
 const GAP = 0.98; // string spacing
 const WIDTH = GAP * 5 + 1.15;
 const RISE = 0.42; // strings above the board
+const PICK = -2.6; // where a note is struck, along the neck
 const RADIUS = [0.074, 0.062, 0.05, 0.038, 0.031, 0.026];
 const stringX = (i: number) => (i - 2.5) * GAP;
 
@@ -110,7 +114,10 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
   const inlays = useRef<THREE.InstancedMesh>(null);
   const beads = useRef<THREE.InstancedMesh>(null);
   const flash = useRef<THREE.PointLight>(null);
-  const play = useRef({ amp: new Float32Array(6), band: new Float32Array(6), ring: new Float32Array(6).fill(9), time: 0, glow: 0, idle: 9, px: 0, py: 0, pointer: null as number | null });
+  const shade = useRef<THREE.Mesh>(null);
+  const rider = useRef<{ on: HTMLCanvasElement; go: ReturnType<typeof makeRider> } | null>(null);
+  const tall = useRef<{ size: string; h: number[] }>({ size: '', h: [] });
+  const play = useRef({ amp: new Float32Array(6), band: new Float32Array(6), ring: new Float32Array(6).fill(9), strum: 0, time: 0, glow: 0, idle: 9, px: 0, py: 0, pointer: null as number | null });
 
   const kit = useMemo(() => {
     const wood = rosewood();
@@ -245,7 +252,7 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
         if (v.lastX !== null && Math.abs(v.hit.x - v.lastX) < WIDTH) {
           for (let i = 0; i < 6; i += 1) {
             const x = stringX(i);
-            if ((v.lastX - x) * (v.hit.x - x) < 0) strike(i, [3, 3, 5, 3, 3, 3][i], 0.55);
+            if ((v.lastX - x) * (v.hit.x - x) < 0) { strike(i, [3, 3, 5, 3, 3, 3][i], 0.55); st.strum = 1; }
           }
         }
         v.lastX = v.hit.x;
@@ -262,6 +269,7 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
       st.ring[i] = Math.min(9, st.ring[i] + dt * 2.1);
     });
     st.glow *= Math.exp(-dt * 4.2);
+    st.strum *= Math.exp(-dt * 6);
     if (flash.current) flash.current.intensity = 26 + st.glow * 130;
 
     // The neck slides under the pick: frets and inlays repeat, the grain travels with them.
@@ -318,6 +326,17 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
     lens.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
+    // Where a label sits: its lower edge, and its size.
+    const pin = (note: TabNote) => {
+      const z = Math.min((t - note.t) * FRET, 9);
+      v.p.set(stringX(note.string), RISE + 0.55, PICK + z);
+      const depth = v.p.distanceTo(camera.position);
+      v.p.project(camera);
+      return { x: (v.p.x * 0.5 + 0.5) * size.width, y: (-v.p.y * 0.5 + 0.5) * size.height, scale: clamp(17 / depth, 0.34, 1.5) * (z > 0 ? 1 + 0.25 * smooth(0, 2.5, z) : 1) };
+    };
+    const frame = `${size.width}x${size.height}`;
+    if (tall.current.size !== frame) tall.current = { size: frame, h: [] };
+
     // Notes: an amber bead on the string, with its DOM label pinned above it.
     notes.forEach((note, n) => {
       const z = -(note.t - t) * FRET;
@@ -326,23 +345,46 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
       const near = smooth(-58, -40, z) * (struck ? 1 - smooth(0, 7, z) : 1);
       const legible = smooth(-37, -27, z) * (struck ? 1 - smooth(1.5, 7, z) : 1);
       const size3 = visible ? (0.3 + (struck ? 0.25 * smooth(0, 3, z) : 0)) * near : 0;
-      v.p.set(stringX(note.string), RISE, Math.min(z, 9));
+      v.p.set(stringX(note.string), RISE, PICK + Math.min(z, 9));
       v.m.compose(v.p, v.q.identity(), v.s.setScalar(size3));
       beads.current?.setMatrixAt(n, v.m);
       beads.current?.setColorAt(n, v.c.set(struck ? '#fff1d8' : '#ff9d3f').multiplyScalar(struck ? 2.4 : 1));
       const chip = state.chips[n];
       if (!chip) return;
       if (!visible || legible < 0.02) { if (chip.dataset.on !== 'false') chip.dataset.on = 'false'; return; }
-      v.p.y += 0.55;
-      const depth = v.p.distanceTo(camera.position);
-      v.p.project(camera);
-      const scale = clamp(17 / depth, 0.34, 1.5) * (struck ? 1 + 0.25 * smooth(0, 2.5, z) : 1);
+      const at = pin(note);
       chip.dataset.on = 'true';
+      tall.current.h[n] ??= chip.offsetHeight;
       chip.dataset.struck = struck ? 'true' : 'false';
       chip.style.opacity = legible.toFixed(3);
       chip.style.zIndex = String(Math.round(z + 100));
-      chip.style.transform = `translate3d(${((v.p.x * 0.5 + 0.5) * size.width).toFixed(1)}px, ${((-v.p.y * 0.5 + 0.5) * size.height).toFixed(1)}px, 0) translate(-50%, -100%) scale(${scale.toFixed(3)})`;
+      chip.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${at.scale.toFixed(3)})`;
     });
+
+    // K-7, on the labels and on the board.
+    if (state.unit && rider.current?.on !== state.unit) rider.current = { on: state.unit, go: makeRider(notes, state.unit) };
+    if (state.unit && rider.current) {
+      // In the wide shots at both ends the pick is out of the frame, so he waits further up the neck.
+      const z = PICK - 9 * (1 - smooth(0, 1, at)) - 12 * smooth(SHOTS.length - 2, SHOTS.length - 1, at);
+      const board = (x: number, y = RISE): Spot => { v.p.set(x * GAP, y, z).project(camera); return { x: (v.p.x * 0.5 + 0.5) * size.width, y: (-v.p.y * 0.5 + 0.5) * size.height }; };
+      const [low, high] = [board(0), board(0, RISE + 1)];
+      const away = v.p.set(0, RISE, z).distanceTo(camera.position);
+      const unit = size.height / (2 * away * Math.tan(THREE.MathUtils.degToRad(lens.fov / 2)));
+      let beat = 0;
+      for (const b of st.band) beat = Math.max(beat, b);
+      const spot = rider.current.go({
+        t, speed, idle: st.idle, time: st.time, dt: s.paused ? 0 : dt, beat, strum: st.strum,
+        S: clamp(unit * 2.35, 72, size.height * 0.25), lean: Math.atan2(high.x - low.x, low.y - high.y),
+        pointer: st.pointer === null ? null : { x: (st.px * 0.5 + 0.5) * size.width, y: (st.py * 0.5 + 0.5) * size.height },
+        note: (note) => { const at = pin(note); const h = tall.current.h[note.index] ?? 40; return { x: at.x, y: at.y - (h * (1 + at.scale)) / 2 + 2 }; },
+        board: (x) => board(x),
+      });
+      if (shade.current) {
+        shade.current.position.set(spot.x * GAP, RISE + 0.03, z + 0.05);
+        shade.current.scale.setScalar(1 - spot.up * 0.35);
+        (shade.current.material as THREE.MeshBasicMaterial).opacity = 0.62 * (1 - spot.up * 0.6);
+      }
+    }
     if (beads.current) {
       beads.current.instanceMatrix.needsUpdate = true;
       if (beads.current.instanceColor) beads.current.instanceColor.needsUpdate = true;
@@ -359,7 +401,7 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
         <Lightformer form="rect" intensity={1.2} color="#2d6a7c" position={[0, 4, -14]} scale={[22, 3, 1]} />
         <Lightformer form="ring" intensity={2} color="#ffffff" position={[3, 10, 6]} rotation-x={Math.PI / 2} scale={1.6} />
       </Environment>
-      <pointLight ref={flash} position={[0, 3.2, 1]} color="#ffad5a" intensity={26} distance={34} decay={1.7} />
+      <pointLight ref={flash} position={[0, 3.2, PICK + 1]} color="#ffad5a" intensity={26} distance={34} decay={1.7} />
       <pointLight position={[-9, 7, -26]} color="#3f93aa" intensity={260} distance={70} decay={1.7} />
       <pointLight position={[10, 5, -46]} color="#c1702f" intensity={240} distance={60} decay={1.7} />
 
@@ -390,6 +432,10 @@ function Neck({ notes, starts, length, state: shared, tier }: { notes: TabNote[]
         <sphereGeometry args={[1, 18, 14]} />
         <meshPhysicalMaterial emissive="#ff7d1e" emissiveIntensity={0.55} roughness={0.12} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={1.6} />
       </instancedMesh>
+      <mesh ref={shade} rotation-x={-Math.PI / 2} renderOrder={2}>
+        <circleGeometry args={[0.72, 32]} />
+        <meshBasicMaterial color="#020405" transparent opacity={0} depthWrite={false} fog={false} />
+      </mesh>
       <Rings material={kit.ring} />
     </>
   );
@@ -400,7 +446,7 @@ function Rings({ material }: { material: THREE.ShaderMaterial }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     const m = new THREE.Matrix4();
-    for (let i = 0; i < 6; i += 1) mesh.current?.setMatrixAt(i, m.makeRotationX(-0.9).setPosition(stringX(i), RISE + 0.05, 0));
+    for (let i = 0; i < 6; i += 1) mesh.current?.setMatrixAt(i, m.makeRotationX(-0.9).setPosition(stringX(i), RISE + 0.05, PICK));
     if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
   }, []);
   return <instancedMesh ref={mesh} args={[undefined, undefined, 6]} material={material} frustumCulled={false} renderOrder={5}><planeGeometry args={[1, 1]} /></instancedMesh>;

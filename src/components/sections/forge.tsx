@@ -1,9 +1,11 @@
 import { projects } from '@/content/projects';
 import type { ProofKind } from '@/content/types';
-import { designations, forge, recordLabels } from '@/content/world';
+import { campLog, forge, recordLabels } from '@/content/world';
 import { InUniverse } from '@/components/ui/in-universe';
 import { ExternalLink } from '@/components/ui/external-link';
 import { titleEm } from '@/components/ui/title-em';
+import { LampCount } from '@/components/live/lamps';
+import { Sticker } from '@/components/live/sticker';
 import { Works } from '@/components/live/works';
 import { SectionHead } from './section-head';
 
@@ -22,13 +24,17 @@ const layouts = ['low', 'side', 'flip'] as const;
  * 03 The Forge: an index of all nine projects, then each one as its own full-screen chapter with a live scene
  * (components/live). Equal weight for all: same length, same facts, a different world each. A chapter opens with its
  * scene, its name and one line; the facts follow on a pane of glass as the visitor scrolls on.
- * The real name is the heading; the in-universe designation is secondary and always tagged.
+ * The real name is the heading; what it did for the camp is a story, comes last and is always tagged.
  */
 export function Forge() {
   return (
     <section id="forge" className="scene scene--flush forge" aria-labelledby="forge-title">
       <div className="container forge-head">
         <SectionHead id="forge" titleId="forge-title" />
+        <div className="camp">
+          <Sticker act="index" className="camp__scene" />
+          <p className="camp__note">{forge.lamps} <b><LampCount total={projects.length} /></b></p>
+        </div>
         <p className="forge-count"><InUniverse /> <span className="label">{recordLabels.systems}</span> <span className="label">· {projects.length} projects</span></p>
         <nav className="forge-index" aria-label="Projects">
           <ol>
@@ -70,8 +76,8 @@ export function Forge() {
                   <ul className="system-card__stack" aria-label={`${project.name} technology stack`}>
                     {project.stack.map((item) => <li key={item}>{item}</li>)}
                   </ul>
-                  {designations[project.id] && (
-                    <p className="system-card__iu"><InUniverse /> <span>{designations[project.id]}</span></p>
+                  {campLog[project.id] && (
+                    <p className="system-card__iu"><InUniverse /> <span>{campLog[project.id]}</span></p>
                   )}
                 </div>
                 <p className="system-card__note" aria-hidden="true">{forge.note}</p>

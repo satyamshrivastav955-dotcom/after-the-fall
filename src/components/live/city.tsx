@@ -5,6 +5,7 @@ import { useWorld, world } from '@/components/three/store';
 import { clamp, hash, lerp, rgba, smooth } from './kit';
 import { useMoving } from './reel';
 import { useRelayout } from './relayout';
+import type { dawn as Dawn, roofs as Roofs } from './acts';
 
 const COLS = 5;
 
@@ -31,6 +32,9 @@ export function City({ weeks, dawn = false, className, children }: { weeks: numb
     let shown = reduced ? 1 : -1;
     let t = 0;
     let last = 0;
+    let step = 0;
+    let gone = false;
+    let act: { dawn?: ReturnType<typeof Dawn>; roofs?: ReturnType<typeof Roofs> } = {};
 
     const paint = () => {
       const [w, h] = [cv.clientWidth, cv.clientHeight];
@@ -96,6 +100,18 @@ export function City({ weeks, dawn = false, className, children }: { weeks: numb
           c.fillRect(x + cw * (0.3 + col + 0.14), y, Math.max(1, cw * 0.72), Math.max(1.2, fh * 0.55));
         }
       });
+      if (act.roofs) {
+        // K-7 stands where the light has got to: on the tower whose windows are coming on.
+        const exact = smooth(0.04, 0.86, p) * total;
+        let i = weeks.findIndex((count, k) => before[k] + count > exact);
+        if (i < 0) i = weeks.length - 1;
+        const roof = (k: number) => {
+          const count = weeks[k]; const up = count ? clamp((lit - before[k]) / count) : 1;
+          return ground - (Math.max(1, Math.ceil(count / COLS)) + 1.2) * fh * (count ? lerp(0.35, 1, up) : 0.8 + hash(k) * 0.9);
+        };
+        act.roofs({ c, w, h, t, dt: step, slot, at: p <= 0.04 ? 0 : p > 0.88 ? weeks.indexOf(most) : i, last: weeks.length - 1, done: p > 0.88, roof });
+      }
+      if (act.dawn) act.dawn({ c, w, h, t, dt: step, p });
       if (!dawn) {
         c.fillStyle = '#0a1217'; c.fillRect(0, ground, w, h - ground);
         // The street is wet: the light comes back up.
@@ -112,17 +128,21 @@ export function City({ weeks, dawn = false, className, children }: { weeks: numb
       const r = el.getBoundingClientRect();
       const goal = clamp((window.innerHeight * 0.45 - r.top) / Math.max(1, r.height - window.innerHeight * 0.55));
       shown = shown < 0 ? goal : shown + (goal - shown) * 0.14;
-      if (!world.get().paused) t += dt;
+      step = world.get().paused ? 0 : dt;
+      t += step;
       paint();
       frame = requestAnimationFrame(loop);
     };
     const watch = new IntersectionObserver(([entry]) => {
       if (reduced) { if (entry.isIntersecting) paint(); return; }
-      if (entry.isIntersecting && !frame) { last = 0; frame = requestAnimationFrame(loop); }
+      if (entry.isIntersecting && !frame) {
+        last = 0; frame = requestAnimationFrame(loop);
+        if (!act.dawn && !act.roofs) void import('./acts').then((acts) => { if (!gone) act = dawn ? { dawn: acts.dawn() } : { roofs: acts.roofs() }; });
+      }
       if (!entry.isIntersecting && frame) { cancelAnimationFrame(frame); frame = 0; }
     });
     watch.observe(el);
-    return () => { cancelAnimationFrame(frame); watch.disconnect(); };
+    return () => { gone = true; cancelAnimationFrame(frame); watch.disconnect(); };
   }, [weeks, dawn, reduced]);
 
   return (

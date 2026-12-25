@@ -1,3 +1,4 @@
+import { footing, gaze, headphones, lantern, paddle, receiver, Unit } from './unit';
 import { brackets, clamp, ease, glow, halo, hash, lerp, line, sans, noise, rgba, smooth, TAU, type Draw } from './kit';
 
 /** ARGUS: a night camera. People walk through; the beam finds them, boxes and poses lock on; one falls and the alert goes out. */
@@ -6,6 +7,9 @@ export function argus(): Draw {
   const RED = '#ff6b3d';
   const people = Array.from({ length: 8 }, (_, i) => ({ lane: hash(i + 1), speed: (i % 2 ? -1 : 1) * lerp(0.035, 0.07, hash(i + 9)), at: hash(i + 21), seen: 0 }));
   let beam = { x: 0, y: 0 };
+  // K-7 has the night shift, with the only warm light in the picture.
+  const guard = new Unit();
+  const rounds = { x: -1, v: 0, seen: 0, step: 0 };
   return ({ c, w, h, t, dt, p, mouse, cy }) => {
     const horizon = h * 0.2;
     const floor = Math.min(h * 0.68, cy * 1.85);
@@ -23,6 +27,7 @@ export function argus(): Draw {
     const fall = smooth(0.52, 0.6, p);
     let fallen = null as [number, number] | null;
     let label = null as [number, number] | null;
+    let hurt = null as { x: number; foot: number; H: number } | null;
     [...people].map((q, i) => ({ q, i })).sort((a, b) => a.q.lane - b.q.lane).forEach(({ q, i }) => {
       const down = i === 3 ? fall : 0;
       const k = 0.34 + q.lane * 0.66;
@@ -74,9 +79,38 @@ export function argus(): Draw {
       c.strokeStyle = rgba(color, q.seen);
       brackets(c, x0, y0, x1 - x0, y1 - y0, 12);
       c.font = sans(12, 500);
-      if (hot) { fallen = [x1, y0]; label = [x0, y1]; } else c.fillText(`PERSON ${String(i + 1).padStart(2, '0')}`, x0, y0 - 8);
+      if (hot) { fallen = [x1, y0]; label = [x0, y1]; hurt = { x, foot, H }; } else c.fillText(`PERSON ${String(i + 1).padStart(2, '0')}`, x0, y0 - 8);
     });
     if (label) { c.font = sans(14, 600); c.fillStyle = RED; c.fillText('FALL DETECTED', label[0], label[1] + 20); }
+    // He walks his round, gets filed under the wrong heading, and is the first to arrive when somebody falls.
+    {
+      const S = h * 0.2;
+      const help = hurt as { x: number; foot: number; H: number } | null;
+      const goal = help ? help.x + help.H * 1.3 : w * (0.74 + 0.1 * Math.sin(t * 0.32));
+      if (rounds.x < 0) rounds.x = goal;
+      const before = rounds.x;
+      rounds.x += clamp(goal - rounds.x, -w * (help ? 0.34 : 0.05) * dt, w * (help ? 0.34 : 0.05) * dt);
+      rounds.v = ease(rounds.v, dt ? (rounds.x - before) / dt : 0, 8, dt);
+      rounds.step += Math.abs(rounds.x - before) / (S * 0.062);
+      const [x, foot] = [rounds.x, floor + h * 0.012];
+      const pace = clamp(Math.abs(rounds.v) / (w * 0.035));
+      const there = help && Math.abs(goal - rounds.x) < 4;
+      rounds.seen = ease(rounds.seen, Math.hypot(x - beam.x, foot - S / 2 - beam.y) < reach * 1.15 || !!help ? 1 : 0, 6, dt);
+      const left = help ? true : rounds.v < -4;
+      footing(c, x, foot, S, '#ffb45c');
+      halo(c, x + (left ? -1 : 1) * S * 0.45, foot - S * 0.5, S * 1.5, '#ffb45c', 0.22);
+      guard.draw(c, x, foot, S, t, {
+        phase: rounds.step, moving: pace, shell: '#6b6a3c', body: '#0a1510', light: { color: '#ffd9a0', x: 0.9, y: -0.4 }, raise: 0.75, held: lantern('#ffb45c'),
+        mood: help && !there ? 'scared' : 'calm', look: help ? [0.9, 0.5] : [Math.sin(t * 0.9) * 0.8, 0.1],
+      }, { flip: left });
+      if (rounds.seen > 0.05) {
+        const pad = (1 - rounds.seen) * 24;
+        const known = p > 0.4;
+        c.strokeStyle = c.fillStyle = rgba(known ? GREEN : '#ffcf7a', rounds.seen); c.lineWidth = 1.6;
+        brackets(c, x - S * 0.42 - pad, foot - S * 1.14 - pad, S * 0.96 + pad * 2, S * 1.2 + pad * 2, 12);
+        c.font = sans(12, 600); c.fillText(known ? 'UNIT K-7' : 'TOASTER?', x - S * 0.42 - pad, foot - S * 1.14 - pad - 8);
+      }
+    }
     // The alert travels to a phone.
     const sent = smooth(0.62, 0.72, p);
     if (fallen && sent > 0) {
@@ -107,6 +141,7 @@ export function callshield(): Draw {
   const N = 220;
   const SIGNALS = ['VOICE', 'VIDEO', 'MESSAGE', 'IDENTITY'];
   let gap = 0;
+  const camp = new Unit();
   return ({ c, w, h, t, dt, p, mouse, cx, cy, r }) => {
     const R = r * 0.56;
     const swept = smooth(0.2, 0.55, p) * TAU;
@@ -126,14 +161,14 @@ export function callshield(): Draw {
       c.strokeStyle = rgba(risky ? RISK : CALM, risky ? 0.95 : 0.5);
       c.lineWidth = Math.max(1.4, (TAU * R) / N * 0.42);
       c.beginPath();
-      c.moveTo(cx + Math.cos(a) * (R - len * 0.35), cy + Math.sin(a) * (R - len * 0.35));
+      c.moveTo(cx + Math.cos(a) * (R - len * 0.16), cy + Math.sin(a) * (R - len * 0.16));
       c.lineTo(cx + Math.cos(a) * (R + len), cy + Math.sin(a) * (R + len));
       c.stroke();
     }
     // The listening sweep.
     if (swept > 0.01 && swept < TAU - 0.01) {
       const a = swept - Math.PI / 2;
-      line(c, [[cx + Math.cos(a) * R * 0.45, cy + Math.sin(a) * R * 0.45], [cx + Math.cos(a) * R * 1.75, cy + Math.sin(a) * R * 1.75]]);
+      line(c, [[cx + Math.cos(a) * R * 0.82, cy + Math.sin(a) * R * 0.82], [cx + Math.cos(a) * R * 1.75, cy + Math.sin(a) * R * 1.75]]);
       glow(c, '#ffffff', 1.6, 0.8);
     }
     // The signals it combines, one arc each.
@@ -153,7 +188,17 @@ export function callshield(): Draw {
     c.textAlign = 'center';
     c.fillStyle = '#fff';
     c.font = sans(Math.max(12, r * 0.04), 500);
-    c.fillText(shield > 0.6 ? 'LIKELY A SCAM' : 'INCOMING CALL', cx, cy + 4);
+    const says = '“I am definitely a human.”';
+    c.fillText(shield > 0.6 ? 'LIKELY A SCAM' : p < 0.14 ? 'INCOMING CALL' : says.slice(0, Math.ceil(smooth(0.14, 0.26, p) * says.length)), cx, cy + R * 0.56);
+    // K-7 took the call.
+    const doubt = swept / TAU;
+    const S = R * 0.92;
+    footing(c, cx, cy + R * 0.36, S, shield > 0.5 ? CALM : RISK);
+    camp.draw(c, cx, cy + R * 0.36, S, t, {
+      held: receiver(shield > 0.5 ? '#4d7f9c' : '#c23a4c'), raise: 1.85, mood: shield > 0.6 ? 'happy' : p < 0.14 ? 'calm' : doubt > 0.75 ? 'scared' : 'calm',
+      look: [Math.sin(t * 1.3) * 0.5 * (1 - doubt), -0.3 * doubt], turn: 0.1 * Math.sin(t * 1.1), hop: shield > 0.6 ? Math.max(0, Math.sin(t * 7)) * 0.05 : 0,
+      body: '#1c0a10', light: { color: shield > 0.5 ? CALM : '#ff9aa8', x: 0.5, y: -0.9 },
+    });
     c.textAlign = 'left';
     void w; void h;
   };
@@ -171,6 +216,8 @@ export function sentinel(): Draw {
   let list: Query[] = [];
   let heat = 0;
   let heatColor = COLOR.ALLOW;
+  let said: Kind = 'ALLOW';
+  const keeper = new Unit();
   const grow = (kind: Kind, seed: number): Node[] => {
     const depth = kind === 'ALLOW' ? 2 : kind === 'THROTTLE' ? 2 : 5;
     const nodes: Node[] = [{ x: 0, y: 0, from: -1, depth: 0 }];
@@ -216,7 +263,8 @@ export function sentinel(): Draw {
       let x = lerp(-60, gate - 14, 1 - Math.pow(1 - clamp(q.age / reach), 1.7));
       if (q.kind === 'ALLOW') x += past * r * 0.55;
       if (q.kind === 'THROTTLE') x += Math.max(0, past - 1.6) * r * 0.42 + Math.sin(past * 30) * (past > 0 && past < 1.6 ? 2 : 0);
-      if (past > 0 && past < dt * 1.5) { heat = 1; heatColor = color; }
+      if (past > 0 && past < dt * 1.5) { heat = 1; heatColor = color; said = q.kind; }
+      if (q.kind === 'BLOCK' && q.age < 1.7) { c.font = sans(Math.max(12, r * 0.05), 500); c.fillStyle = rgba('#e9ddff', 1 - smooth(1.3, 1.7, q.age)); c.fillText('“just one thing”', x + 14, y0 + 5); }
       const fade = q.kind === 'BLOCK' ? 1 : 1 - smooth(0.9, 1.4, (x - gate) / (r * 0.7));
       if (q.kind === 'BLOCK' && past > 0) {
         if (!q.bits.length) q.bits = q.nodes.map((node, i) => ({ x: x + node.x * z, y: y0 + node.y * z, vx: -60 - hash(i + 3) * 320, vy: (hash(i * 3 + 1) - 0.5) * 420 }));
@@ -244,6 +292,16 @@ export function sentinel(): Draw {
       }
     });
     list = list.filter((q) => q.age < 7.5);
+    // The gatekeeper, and his one piece of equipment.
+    const S = r * 0.44;
+    const [kx, foot] = [gate + r * 0.17, cy + r * 1.02];
+    line(c, [[gate - r * 0.22, foot], [gate + r * 0.6, foot]]); glow(c, '#b9a2ff', 1.4, 0.6);
+    footing(c, kx, foot, S, heatColor);
+    keeper.draw(c, kx, foot, S, t, {
+      held: paddle(said === 'ALLOW' ? '#1f9c74' : said === 'THROTTLE' ? '#c98a16' : '#d42a58', said === 'ALLOW' ? 'ok' : said === 'THROTTLE' ? 'wait' : 'no'),
+      raise: 0.35 + 0.65 * smooth(0.05, 0.5, heat), mood: said === 'BLOCK' && heat > 0.25 ? 'scared' : said === 'ALLOW' && heat > 0.1 ? 'happy' : 'calm', look: [-0.8, -0.7],
+      hop: heat * 0.08 * Math.abs(Math.sin(t * 12)), body: '#150a2b', light: { color: heat > 0.08 ? heatColor : '#cdb8ff', x: -0.7, y: -0.8 },
+    });
     void w; void h;
   };
 }
@@ -258,6 +316,7 @@ export function nids(): Draw {
   const flash = [0, 0, 0, 0];
   let step = 0;
   let level = 0;
+  const ears = new Unit();
   return ({ c, w, t, dt, mouse, cx, cy, r }) => {
     const mid = cx - r * 0.12;
     const join = cx + r * 0.62;
@@ -283,7 +342,13 @@ export function nids(): Draw {
       c.strokeStyle = q.bad && seen ? rgba(HOT, 1) : rgba(BLUE, q.bad ? 0.55 : 0.34);
       c.lineWidth = q.bad && seen ? 3 : 1.5;
       c.beginPath(); c.moveTo(X - len, Y); c.lineTo(X, Y); c.stroke();
-      if (q.bad && seen) halo(c, X, Y, 22, HOT, 0.4);
+      if (q.bad && seen) {
+        halo(c, X, Y, 22, HOT, 0.4);
+        // Up close it has legs.
+        c.lineWidth = 1.5; c.beginPath();
+        for (const k of [-5, 0, 5]) for (const s of [-1, 1]) { const kick = Math.sin(t * 26 + k * 2 + s) * 3; c.moveTo(X + k, Y + s * 3); c.lineTo(X + k + kick, Y + s * 11); }
+        c.stroke(); c.fillStyle = HOT; c.beginPath(); c.ellipse(X, Y, 10, 5, 0, 0, TAU); c.fill();
+      }
     });
     c.globalCompositeOperation = 'source-over';
     // Four lenses.
@@ -310,7 +375,15 @@ export function nids(): Draw {
     line(c, score.map((v, i) => [lerp(w + 4, join, i / (score.length - 1)), cy - v * r * 0.5] as [number, number]));
     glow(c, level > 0.15 ? HOT : BLUE, 2.2, 1);
     halo(c, join, cy, 26 + level * 60, level > 0.15 ? HOT : BLUE, 0.7);
-    c.font = sans(Math.max(11, r * 0.036), 500); c.fillStyle = '#fff'; c.fillText('ONE RISK SIGNAL', join + 18, cy + 32);
+    // K-7 listens in on the one line that comes out.
+    const S = r * 0.54;
+    const [kx, foot] = [join + r * 0.3, cy + r * 0.8];
+    const alarm = level > 0.15;
+    c.beginPath(); c.moveTo(join, cy); c.bezierCurveTo(join - r * 0.02, cy + r * 0.26, kx - S * 0.75, cy + r * 0.2, kx - S * 0.29, foot - S * 0.72);
+    c.strokeStyle = rgba(alarm ? HOT : BLUE, 0.9); c.lineWidth = 2; c.stroke();
+    footing(c, kx, foot, S, alarm ? HOT : BLUE);
+    ears.draw(c, kx, foot, S, t, { worn: headphones(alarm ? '#ff5a3c' : '#3f8fd0'), mood: alarm ? 'scared' : 'calm', look: alarm ? [-1, 0] : [0.3 * Math.sin(t * 0.7), 0.4], turn: alarm ? 0 : Math.sin(t * 3.2) * 0.05, hop: alarm ? level * 0.14 * Math.abs(Math.sin(t * 15)) : 0, body: '#071224', light: { color: alarm ? '#ff9a7a' : '#9fd2ff', x: -0.9, y: -0.5 } });
+    c.font = sans(Math.max(11, r * 0.036), 500); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText('ONE RISK SIGNAL', kx, foot + 30); c.textAlign = 'left';
   };
 }
 
@@ -322,6 +395,8 @@ export function nexus(): Draw {
   type V = [number, number];
   let tip: V = [0, 0];
   let clock = 0;
+  const boss = new Unit();
+  let duck = 0;
   const placed = [0, 0, 0];
   return ({ c, w, h, t, dt, mouse, cx, cy, r, p }) => {
     const table = Math.min(cy + r * 0.72, h * 0.66);
@@ -379,6 +454,19 @@ export function nexus(): Draw {
     J.slice(0, 3).forEach(([x, y], i) => { c.fillStyle = '#1b1507'; c.beginPath(); c.arc(x, y, r * (0.082 - i * 0.012), 0, TAU); c.fill(); c.strokeStyle = '#fff3cf'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r * 0.03, 0, TAU); c.stroke(); });
     const grip = (carrying ? size / 2 : size * 0.66);
     for (const s of [-1, 1]) { line(c, [[J[3][0], J[3][1]], [J[3][0] + s * grip, J[3][1] + r * 0.02], [J[3][0] + s * grip, J[3][1] + r * 0.02 + size * 0.75]]); c.strokeStyle = '#d9d2c0'; c.lineWidth = r * 0.022; c.stroke(); }
+    // The one giving the orders keeps his head down when something comes over.
+    {
+      const S = r * 0.42;
+      const kx = cx + r * 0.35;
+      const over = Math.abs(J[3][0] - kx) < r * 0.3 ? smooth(table - S * 2.1, table - S * 1.3, J[3][1] + (carrying ? size : 0)) : 0;
+      duck = ease(duck, over, 12, dt);
+      const done = job >= 3 && !mouse;
+      footing(c, kx, table + 3, S, null);
+      boss.draw(c, kx, table + 2, S, t, {
+        raise: done ? 0 : 0.9 - duck * 0.7, wave: done ? 1 : 0, mood: done ? 'happy' : duck > 0.3 ? 'scared' : 'calm', look: gaze(J[3][0] - kx, J[3][1] - table + S * 0.77, S), hop: done ? Math.abs(Math.sin(t * 6)) * 0.12 : 0,
+        body: '#1b1507', light: { color: '#ffe2a0', x: -0.3, y: -1 },
+      }, { squash: duck * 0.34 });
+    }
     // Where the tip has been told to go.
     c.strokeStyle = rgba('#ffffff', 0.7); c.lineWidth = 1.2;
     c.beginPath(); c.arc(want[0], want[1], 11 + Math.sin(t * 5) * 2, 0, TAU); c.moveTo(want[0] - 18, want[1]); c.lineTo(want[0] + 18, want[1]); c.moveTo(want[0], want[1] - 18); c.lineTo(want[0], want[1] + 18); c.stroke();

@@ -36,6 +36,8 @@
   will-change: transform, opacity;
 }
 .chip[data-on='false'] { display: none; }
+/* K-7 (rider.ts): in front of what is still to come, behind what has been played. The origin is between the feet. */
+.unit { position: absolute; top: 0; left: 0; z-index: 101; max-width: none; opacity: 0; transform-origin: 44.737% 82.474%; will-change: transform; }
 .chip[data-struck='true'] { color: #1a0f05; background: #ffc983; border-color: #fff2dc; box-shadow: 0 0 44px rgb(255 178 92 / .75); }
 
 .track[data-live='true'] .copy {
@@ -100,6 +102,7 @@
 .track[data-live='true']:not([data-group='-1'], [data-group='0']) .hint { opacity: 0; }
 
 @media (max-width: 700px) {
+  .track[data-live='true'] .hint { max-width: calc(100% - 4rem); }
   .chip { font-size: 1rem; }
   .track[data-live='true'] .readout :global(.terminal__bar) { font-size: .74rem; line-height: 1.35; }
   /* Titles may wrap here, below the two lines of the record's label. */

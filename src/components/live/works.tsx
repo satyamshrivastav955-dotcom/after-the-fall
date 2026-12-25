@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ProjectId } from '@/content/types';
 import { live, useWorld, world } from '@/components/three/store';
+import { camp } from './camp';
 import { ease, lerp, type Draw } from './kit';
 import { useRelayout } from './relayout';
 
@@ -16,6 +17,8 @@ interface Stage {
   id: ProjectId;
   draw: Draw | null;
   seen: boolean;
+  /** Seconds spent with the facts on screen. */
+  read: number;
   size: string;
   /** The free area before and after the glass sheet has come in, and how far over the scene has moved (0..1). */
   open: Box;
@@ -64,6 +67,7 @@ export function Works({ children }: { children: ReactNode }) {
       id: article.dataset.project as ProjectId,
       draw: null,
       seen: false,
+      read: 0,
       size: '',
       open: { cx: 0, cy: 0, r: 0 },
       aside: { cx: 0, cy: 0, r: 0 },
@@ -89,6 +93,8 @@ export function Works({ children }: { children: ReactNode }) {
       }
       const facts = rect.top < -SHEET_AT * vh;
       s.stage.toggleAttribute('data-more', facts);
+      // Stayed long enough to look at it: its lamp comes on (camp.ts).
+      if (facts && s.read < 1 && rect.bottom > vh * (pinned ? 1 : 0.4)) { s.read += dt; if (s.read >= 1) camp.light(s.id); }
       // Nothing to draw once the next chapter covers this one completely.
       if (!s.draw || (pinned && s !== stages[stages.length - 1] && rect.bottom <= vh)) return;
       const { clientWidth: w, clientHeight: h } = s.canvas;

@@ -1,11 +1,13 @@
 'use client';
 
+import { SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { readSoundPreference, sound, writeSoundPreference } from '@/components/audio/engine';
 import { INTRO } from '@/components/three/config';
 import { live, useWorld, world, type IntroState } from '@/components/three/store';
 import { gate, subtitles } from '@/content/world';
+import { RobotCheck } from './robot-check';
 import styles from './opening.module.css';
 
 type Win = Window & { __atfIntro?: 'pending' | 'skip' | 'timeout' | 'gate' | 'running' };
@@ -303,16 +305,30 @@ export function EntryGate() {
           <button type="button" onClick={() => world.skipIntro()}>{gate.skip}</button>
           <Link href="/resume/">{gate.resume} <span aria-hidden="true">→</span></Link>
         </p>
+        <RobotCheck />
       </div>
     </div>
   );
 }
 
-/** Bottom-right cluster: SOUND, plus SIGNAL CLEAN / VHS and PAUSE MOTION once the film is running. */
+/**
+ * Bottom-right cluster: SOUND, plus SIGNAL CLEAN / VHS and PAUSE MOTION once the film is running. On a phone it is one
+ * small round button that opens the three, so nothing lies on top of the text.
+ */
 export function SignalControls() {
   const signal = useWorld((s) => s.signal);
   const paused = useWorld((s) => s.paused);
   const soundOn = useWorld((s) => s.sound);
+  const [open, setOpen] = useState(false);
+  const group = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (event: PointerEvent) => { if (!group.current?.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); group.current?.querySelector('button')?.focus(); } };
+    window.addEventListener('pointerdown', outside);
+    window.addEventListener('keydown', escape);
+    return () => { window.removeEventListener('pointerdown', outside); window.removeEventListener('keydown', escape); };
+  }, [open]);
   const toggleSound = () => {
     const next = !soundOn;
     if (next && !sound.start()) return;
@@ -321,7 +337,10 @@ export function SignalControls() {
     world.set({ sound: next });
   };
   return (
-    <div className={styles.controls} role="group" aria-label="Sound and visual effects">
+    <div ref={group} className={styles.controls} role="group" aria-label="Sound and visual effects" data-open={open ? 'true' : 'false'}>
+      <button type="button" className={styles.controlsToggle} aria-expanded={open} aria-label="Sound and effects" onClick={() => setOpen(!open)}>
+        <SlidersHorizontal aria-hidden="true" size={18} strokeWidth={2.2} />
+      </button>
       <button type="button" aria-pressed={soundOn} onClick={toggleSound}>
         <span className={styles.controlLabel}>Sound</span> {soundOn ? 'On' : 'Off'}
       </button>

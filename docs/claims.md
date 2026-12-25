@@ -70,6 +70,9 @@ The Forge card shows each project's **proof line** (`project.proof`) with its ki
 |---|---|---|---|
 | Archive skyline | One tower per 7 days of the snapshot, one lit window per contribution (716 across 53 towers). The dim buildings behind carry no data. | `src/content/generated/stats.json` via `src/lib/weeks.ts` | The daily counts add up to the 716 shown (checked 2026-12-22) |
 | Project scenes | Illustrations of what each project does. No measurements; captioned "Illustration, not a screenshot". | `src/content/projects.ts` | none |
+| K-7, everywhere on the page | Fiction. K-7 plays the skill labels, helps in the project scenes and pastes the posters. Nothing K-7 does stands for a result. On the skyline K-7 lights the same windows that carry the contribution counts. | `src/components/live/unit.ts`, `acts.ts`, `src/components/strings/rider.ts` | none |
+| Lamps and "n / 9" | How many of the nine projects this visitor has opened in this tab. Not a statistic about Satyam. | `src/components/live/camp.ts` | Counted against the list of projects in the tests |
+| Camp log lines | Fiction, one per project, always tagged IN-UNIVERSE | `campLog` in `src/content/world.ts` | none |
 
 ## Open questions for Satyam
 

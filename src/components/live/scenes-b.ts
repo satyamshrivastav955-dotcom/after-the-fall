@@ -1,3 +1,4 @@
+import { gaze, landed, leap, sketch, Unit } from './unit';
 import { clamp, ease, glow, halo, hash, lerp, line, sans, noise, rgba, smooth, TAU, type Draw } from './kit';
 
 /** Face Blockchain: a face read line by line, its digest linked into a chain. Touch a block and everything after it breaks. */
@@ -29,6 +30,7 @@ export function face(): Draw {
   }));
   let yaw = 0;
   let pitch = 0;
+  const clerk = new Unit();
   const digest = (seed: number) => Array.from({ length: 8 }, (_, i) => '0123456789abcdef'[Math.floor(hash(seed * 17 + i) * 16)]).join('');
   return ({ c, t, dt, p, mouse, cx, cy, r }) => {
     const R = r * 0.74;
@@ -91,7 +93,22 @@ export function face(): Draw {
       c.fillText(h.slice(0, 4), x, y - 2 + wob); c.fillText(h.slice(4), x, y + px * 1.15 + wob);
       c.textAlign = 'left';
     }
-    if (broken >= 0) { c.font = sans(Math.max(12, r * 0.045), 600); c.textAlign = 'center'; c.fillStyle = BAD; c.fillText('DIGEST DOES NOT MATCH', cx, y - size * 0.78); c.textAlign = 'left'; }
+    if (broken >= 0) { c.font = sans(Math.max(12, r * 0.045), 600); c.textAlign = 'center'; c.fillStyle = BAD; c.fillText('DIGEST DOES NOT MATCH', cx, y + size * 0.95); c.textAlign = 'left'; }
+    // K-7 follows the record, block by block. Break one and the ground goes with it.
+    {
+      const S = r * 0.36;
+      const go = clamp((p - 0.13) / 0.11, 0, N - 1 + 0.999);
+      const i = p < 0.13 ? 0 : Math.min(N - 1, Math.floor(go));
+      const jump = p < 0.13 || i === N - 1 ? 0 : clamp((go - i - 0.35) / 0.65);
+      const l = leap(jump);
+      const shaky = broken >= 0 && broken <= i;
+      const x = cx + (i + l.along - (N - 1) / 2) * step;
+      const foot = y - size / 2 - l.up * S * 0.5 + (shaky ? Math.sin(t * 40 + i) * 2 : 0);
+      const up = p < 0.1 ? 1 - smooth(0.02, 0.1, p) : 0;
+      if (up < 1) clerk.draw(c, x, foot - up * r * 0.5, S, t, {
+        mood: shaky || up > 0 ? 'scared' : jump > 0.2 || i === N - 1 ? 'happy' : 'calm', look: gaze(cx - x, fy - foot + S * 0.77, S * 0.8), wave: shaky ? 0 : l.up * 0.9, body: '#0c1116', light: { color: '#eaf6ff', x: cx - x, y: -r },
+      }, { squash: jump ? 0 : landed((go - i) * 0.6), a: 1 - up });
+    }
   };
 }
 
@@ -103,6 +120,8 @@ export function orbit(): Draw {
   const stars = Array.from({ length: 150 }, (_, i) => [hash(i), hash(i + 500), hash(i + 900)] as const);
   let tilt = 0.4;
   let turn = -0.22;
+  const rider = new Unit();
+  let ride = 2.2;
   return ({ c, w, h, t, dt, p, mouse, cx, cy, r: free }) => {
     const r = Math.min(w * 0.38, free * 1.75);
     tilt = ease(tilt, mouse ? clamp(0.4 + (mouse.y - cy) / (r * 3), 0.16, 0.8) : 0.4 + 0.05 * Math.sin(t * 0.4), 3, dt);
@@ -137,7 +156,19 @@ export function orbit(): Draw {
         halo(c, x, y, m.s * 3.4, HUES[m.stage], 0.35);
         if (m.back > 0) { c.font = sans(11, 500); c.fillStyle = '#fff'; c.fillText('REVISION', x + 12, y - 10); }
       });
+      // K-7 was given a task too, and is sitting on it.
+      if (Math.sin(ride) > 0 !== front) return;
+      const [x, y, near] = at(R(2.5), ride);
+      const S = r * 0.23 * (0.9 + 0.22 * near);
+      const rock = S * 0.34;
+      halo(c, x, y, rock * 2.6, '#ffb45c', 0.3);
+      const g = c.createRadialGradient(x - rock * 0.35, y - rock * 0.4, rock * 0.1, x, y, rock); g.addColorStop(0, '#ffdca6'); g.addColorStop(0.6, '#c07b4a'); g.addColorStop(1, '#4b2a45');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, rock, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(60,24,50,.38)'; for (const [a, b, q] of [[0.3, 0.35, 0.2], [-0.45, 0.3, 0.13], [0.05, 0.68, 0.1]] as const) { c.beginPath(); c.ellipse(x + a * rock, y + b * rock, q * rock, q * rock * 0.7, 0, 0, TAU); c.fill(); }
+      const left = x > cx;
+      rider.draw(c, x, y - rock * 0.82, S, t, { sit: true, mood: near > 0.55 ? 'happy' : 'calm', wave: smooth(0.55, 0.85, near), look: gaze((cx - x) * (left ? -1 : 1), cy - y + S, S), body: '#1a0f2c', light: { color: '#ffd79a', x: left ? 0.9 : 0.9, y: (cy - y) / r - 0.2 } }, { flip: left, turn: Math.sin(t * 1.4) * 0.06 });
     };
+    ride += 0.3 * dt;
     moons.forEach((m, i) => {
       m.a += (0.62 / Math.pow(1 + m.at, 0.85)) * dt;
       m.at = ease(m.at, m.stage, 1.7, dt);
@@ -227,6 +258,18 @@ export function student(): Draw {
       c.font = hand(px * 1.2, 700); c.fillStyle = '#2f58d6';
       c.fillText('what if…?', mid + r * 0.2, clamp(y - px * 0.9, top + px, bottom));
     }
+    // K-7 walks the line as it is drawn. When there is a better one, he takes it.
+    if (now > 0.02) {
+      const S = r * 0.36;
+      const [ax, ay] = one[one.length - 8];
+      const change = smooth(0.93, 1, whatIf);
+      const [bx, by] = change > 0 ? path(bend, 77, 1)[82] : [ax, ay];
+      const l = leap(change);
+      const walking = now < 1 && now > 0 ? 1 : 0;
+      sketch(c, lerp(ax, bx, l.along), lerp(ay, by, l.along) - l.up * S * 0.7 - 5, S, INK, {
+        width: Math.max(2, r * 0.0085), fill: '#fbf5e6', cap: true, rough: 0.011, beat: t, phase: now * 46, moving: walking, look: change > 0.9 ? [0, 0] : [0.7, whatIf > 0 ? -0.9 : 0.4], happy: change > 0.5, raise: change > 0.5 ? 1 : 0, turn: change < 0.5 && !walking ? 0.05 : 0,
+      });
+    }
     // Attribution: bars that push up or down.
     const why = smooth(0.34, 0.56, p);
     const bars = [-0.5, -0.32, 0.22, 0.62, 0.4];
@@ -283,20 +326,30 @@ export function reprocheck(): Draw {
         halo(c, x, y, s * 3, '#ffffff', 0.7); c.fillStyle = '#fff'; c.fillRect(x - 7, y - 11, 14, 22);
       }
       c.font = sans(px, 600); c.fillStyle = rgba(PAPER, 1 - merge); c.textAlign = 'center';
-      c.fillText(side < 0 ? 'BUILD A' : 'BUILD B', x0 + size / 2, y0 - 24);
-      c.fillText('exit 0 ✓', x0 + size / 2, y0 + size + 24 + px * 0.6); c.textAlign = 'left';
+      c.fillText(`${side < 0 ? 'BUILD A' : 'BUILD B'}${printed < N * N ? '' : ' · exit 0 ✓'}`, x0 + size / 2, y0 + size + 24 + px * 0.6); c.textAlign = 'left';
+      // Two of the same K-7, printed from one drawing. Look at the antenna.
+      const S = r * 0.4;
+      const from = printed < N * N ? [((printed % N) / N - 0.5) * 1.4, 0.9] as const : [-side * (1 - merge) * 0.9, 0] as const;
+      const going = merge > 0 && merge < 1 ? 1 : 0;
+      c.globalAlpha = lerp(1, 0.6, merge);
+      sketch(c, x0 + size / 2, y0 - 9, S, PAPER, { width: Math.max(1.4, r * 0.006), fill: merge > 0.5 ? undefined : 'rgba(15,63,134,.9)', droop: side > 0, look: [from[0] * (side > 0 ? 1 : 1), from[1]], phase: merge * 22, moving: going });
+      c.globalAlpha = 1;
     });
     // The check: a line sweeps the overlay, and each difference is ringed.
     const sweep = smooth(0.74, 0.92, p);
     if (sweep > 0) {
       const sx = cx - size / 2 + sweep * size;
-      line(c, [[sx, y0 - 26], [sx, y0 + size + 26]]); glow(c, DRIFT, 1.6, 1 - smooth(0.96, 1, sweep));
+      line(c, [[sx, y0 - r * 0.46], [sx, y0 + size + 26]]); glow(c, DRIFT, 1.6, 1 - smooth(0.96, 1, sweep));
       drift.forEach((i) => {
         const [x, y] = [cx - size / 2 + ((i % N) + 0.5) * s, y0 + (Math.floor(i / N) + 0.5) * s];
         if (x > sx) return;
         c.fillStyle = DRIFT; c.fillRect(x - s / 2 + 1, y - s / 2 + 1, s - 2, s - 2);
         c.strokeStyle = rgba(DRIFT, 0.5 + 0.5 * Math.sin(t * 6 + i)); c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, s * 1.15, 0, TAU); c.stroke();
       });
+      const S = r * 0.4;
+      if (sx > cx - S * 0.1) {
+        c.strokeStyle = rgba(DRIFT, 0.6 + 0.4 * Math.sin(t * 6)); c.lineWidth = 2; c.beginPath(); c.ellipse(cx - S * 0.21, y0 - 9 - S * 1.05, S * 0.24, S * 0.2, 0, 0, TAU); c.stroke();
+      }
       c.textAlign = 'center'; c.font = sans(px * 1.25, 600); c.fillStyle = rgba(DRIFT, sweep); c.fillText('BOTH PASSED. NOT THE SAME.', cx, y0 + size + 46); c.textAlign = 'left';
     }
   };

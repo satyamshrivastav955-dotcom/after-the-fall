@@ -7,6 +7,7 @@ import { InUniverse } from '@/components/ui/in-universe';
 import { ExternalLink } from '@/components/ui/external-link';
 import { City } from '@/components/live/city';
 import { Reel } from '@/components/live/reel';
+import { Sticker } from '@/components/live/sticker';
 import { contributionWeeks } from '@/lib/weeks';
 import { SectionHead } from './section-head';
 import { SleeveArt } from './sleeve-art';
@@ -27,6 +28,7 @@ export function Archive() {
             <SectionHead id="archive" titleId="archive-title" />
             {profile.achievements.length > 0 && (
               <section className="wall__block" aria-labelledby="missions-title">
+                <Sticker act="wall" className="mascot mascot--wall" />
                 <h3 id="missions-title">Hackathon wins</h3>
                 <p className="archive-lore"><InUniverse /> <span className="label">{recordLabels.missions}</span></p>
                 <ul className="posters">
@@ -52,6 +54,7 @@ export function Archive() {
           <section className="crate__stage" aria-labelledby="research-title">
             <div className="crate__head">
               <p className="crate__now" aria-hidden="true" data-now="">1</p>
+              <Sticker act="crate" className="mascot mascot--crate" />
               <h3 id="research-title">Publications</h3>
               <p className="archive-lore"><InUniverse /> <span className="label">{recordLabels.research}</span></p>
             </div>

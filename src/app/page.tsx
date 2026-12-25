@@ -7,6 +7,7 @@ import { Forge } from '@/components/sections/forge';
 import { Archive } from '@/components/sections/archive';
 import { Horizon } from '@/components/sections/horizon';
 import { SiteFooter } from '@/components/sections/footer';
+import { SmoothScroll } from '@/components/ui/smooth-scroll';
 
 // Order is part of the lane contract (docs/pipeline.md):
 // <FilmMount/> (fixed picture: the opening film, then the walk) → #top Opening → 01–05 sections.
@@ -16,6 +17,7 @@ import { SiteFooter } from '@/components/sections/footer';
 export default function Home() {
   return (
     <>
+      <SmoothScroll />
       <FilmMount />
       <main id="main">
         <Opening />

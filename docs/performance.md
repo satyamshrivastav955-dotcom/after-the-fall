@@ -124,3 +124,24 @@ Satyam asked for blur instead of dark fades, a different typeface and a less cro
 
 - **Tried and dropped:** a soft blur behind the name in the hero, first as a CSS filter, then painted by the film. Both cost about 25 fps. A shade that lifts while scrolling does the job.
 - On battery saver (12 %) everything runs at 28 fps, with or without glass.
+
+## K-7 everywhere, and a gate that stays awake (2026-12-25)
+
+K-7 now appears in every section, each on a small canvas. Measured against the version online since 2026-12-24 ("before"), both as production builds, same script, one after the other, 1440 × 810, charger, 79 % battery:
+
+| Place | Before | Now |
+| --- | --- | --- |
+| Walk through the Dead City (three runs of each, longer script for the last two) | 51 to 71 fps | 47 to 76 fps |
+| Guitar neck | 107 fps | 97 fps |
+| Project index | 92 fps | 132 fps |
+| Project with its scene | 89 fps | 127 fps |
+| One project covering the next | 38 fps | 41 fps |
+| Posters, records, skyline | 102 to 123 fps | 117 to 132 fps |
+| Sunrise | 112 fps | 117 fps |
+
+One run each apart from the walk, so differences of ten or fifteen frames mean little. What counts is that nothing got clearly slower.
+
+- **The gate.** Painting the film's sets costs about 1 s of script and 4 to 5 s of waiting for the graphics card. The page used to wait by reading a pixel back, which froze it for up to 1.7 s at a time. It now asks a WebGL fence every few milliseconds (`pause` in `film.ts`). Longest block after the first three seconds: 1.7 s before, about 0.13 s now. The film itself is ready after 7 to 9 s on a first visit, as before.
+- **K-7 at the gate** stands on the box at 16 fps until the film is ready, and jumps only after that.
+- **Without WebGL** the old way of waiting is still used, so the tests, which switch WebGL off, need up to half a minute for some checks. The deployed version needs the same.
+- **The wheel** glides with Lenis 1.3.32 (MIT), for a mouse or trackpad only. Touch, keyboard, links and the scroll bar are the browser's own.

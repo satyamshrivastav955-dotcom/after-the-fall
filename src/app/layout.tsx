@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: { default: editorial.seo.title, template: '%s — Satyam Shrivastav' },
   description: editorial.seo.description,
   ...(profile.siteUrl ? { metadataBase: new URL(profile.siteUrl), alternates: { canonical: '/' } } : {}),
-  // No og:image yet: the share image is cut from the approved Dead City poster in a later step.
+  // The link picture is src/app/opengraph-image.jpg, a frame of the opening scene; Next adds its tags.
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: profile.name,
     ...(profile.siteUrl ? { url: profile.siteUrl } : {}),
   },
-  twitter: { card: 'summary', title: editorial.seo.title, description: editorial.seo.description },
+  twitter: { card: 'summary_large_image', title: editorial.seo.title, description: editorial.seo.description },
   robots: { index: true, follow: true },
 };
 

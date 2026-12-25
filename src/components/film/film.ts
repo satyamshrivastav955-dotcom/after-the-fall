@@ -82,20 +82,32 @@ export function runFilm(canvas: HTMLCanvasElement): () => void {
   size();
 
   /**
-   * Lets the page breathe, once the graphics card has caught up. Reading one pixel back waits for everything asked of it
-   * so far. Without that the work piles up unseen, and the page freezes for seconds at the end instead of a moment here.
+   * Lets the page breathe until the graphics card has caught up. Without that the work piles up unseen, and the page
+   * freezes for seconds at the end. A fence is asked now and then whether the card is there yet, so buttons, scrolling
+   * and the clock keep running meanwhile. Without WebGL one pixel is read back, which waits as well but holds the page.
    */
-  const pause = () => new Promise<void>((done) => {
-    const probe = document.createElement('canvas').getContext('2d'); if (probe) { probe.fillRect(0, 0, 1, 1); probe.getImageData(0, 0, 1, 1); probe.canvas.width = 0; }
-    setTimeout(done, 0);
-  });
+  const flag = document.createElement('canvas'); flag.width = flag.height = 1;
+  const gl = world.get().failed ? null : flag.getContext('webgl2', { antialias: false, depth: false });
+  const sleep = (ms: number) => new Promise<void>((done) => { setTimeout(done, ms); });
+  const pause = async () => {
+    const sync = gl && !gl.isContextLost() ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+    if (!gl || !sync) {
+      const probe = document.createElement('canvas').getContext('2d'); if (probe) { probe.fillRect(0, 0, 1, 1); probe.getImageData(0, 0, 1, 1); probe.canvas.width = 0; }
+      return sleep(0);
+    }
+    gl.flush();
+    const since = performance.now();
+    do await sleep(8); while (!dead && gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - since < 3000);
+    gl.deleteSync(sync);
+  };
+  const release = () => gl?.getExtension('WEBGL_lose_context')?.loseContext();
   const idle = () => new Promise<void>((done) => { if ('requestIdleCallback' in window) window.requestIdleCallback(() => done(), { timeout: 1500 }); else setTimeout(done, 200); });
   void (async () => {
-    // Lettering is painted into the sets, so the fonts come first.
-    await Promise.all(['700 40px Syne', '500 40px Manrope', '600 40px Manrope', '700 40px Manrope'].map((font) => document.fonts.load(font))).catch(() => {});
-    if (dead) return;
+    // Lettering is painted into the sets from the fourth one on. The skyline does not have to wait for it.
+    const fonts = Promise.all(['700 40px Syne', '500 40px Manrope', '600 40px Manrope', '700 40px Manrope'].map((font) => document.fonts.load(font))).catch(() => {});
     freshBrush(); const began = performance.now(); const took = () => performance.now() - began;
-    for (const step of walkSets.steps) { step(); await pause(); if (dead) return; }
+    for (const [i, step] of walkSets.steps.entries()) { if (i === 3) await fonts; if (dead) return; step(); await pause(); }
+    if (dead) return;
     shoot(0, world.get().intro === 'gate' || world.get().intro === 'pending' ? INTRO.hero + 0.2 : undefined);
     rolling = true;
     world.set({ ready: true });
@@ -115,6 +127,7 @@ export function runFilm(canvas: HTMLCanvasElement): () => void {
     }
     if (dead) return;
     world.set({ warm: true });
+    release();
     wake();
     // The rest of the day is painted while the visitor is still reading the first screen.
     while (world.get().intro !== 'done') { await new Promise((done) => { setTimeout(done, 500); }); if (dead) return; }
@@ -124,6 +137,7 @@ export function runFilm(canvas: HTMLCanvasElement): () => void {
 
   return () => {
     dead = true;
+    release();
     cancelAnimationFrame(raf);
     unsubscribe();
     window.removeEventListener('resize', onResize);

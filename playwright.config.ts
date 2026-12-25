@@ -7,7 +7,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: 4,
+  // Without a graphics card the film's sets hold the page for several seconds, so two browsers at once and a minute each.
+  workers: 2,
+  timeout: 60_000,
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:3100',

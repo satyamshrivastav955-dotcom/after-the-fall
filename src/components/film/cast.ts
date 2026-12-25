@@ -13,8 +13,18 @@ const joint = (from: P, a: number, len: number): P => [from[0] + Math.sin(a) * l
 
 export type Mood = 'calm' | 'happy' | 'scared';
 const SHELL = '#a9793a';
+export interface K7Pose {
+  on?: number; mood?: Mood; look?: P; moving?: number; hop?: number; sit?: boolean; wave?: number; shade?: number; turn?: number;
+  /** Another coat of paint, another bulb: for worlds lit in one colour. */
+  shell?: string; eye?: string;
+  /** Holds the right hand steady to carry something: out in front at 1, up beside the head at 2. */
+  raise?: number;
+  /** Draws what is in the right hand, and what is on the head (origin and `S` as for the body). */
+  held?: (f: Film, hand: P, S: number) => void;
+  worn?: (f: Film, head: P, S: number) => void;
+}
 /** K-7: one big lens, short legs, no dignity. `look` aims the pupil in -1..1. */
-export function k7(f: Film, S: number, phase: number, look: Look, o: { on?: number; mood?: Mood; look?: P; moving?: number; hop?: number; sit?: boolean; wave?: number; shade?: number; turn?: number }) {
+export function k7(f: Film, S: number, phase: number, look: Look, o: K7Pose) {
   const on = o.on ?? 1;
   const mood = o.mood ?? 'calm';
   const move = o.moving ?? 0;
@@ -22,11 +32,15 @@ export function k7(f: Film, S: number, phase: number, look: Look, o: { on?: numb
   const legs = o.sit ? S * 0.05 : S * 0.2;
   const wave = o.wave ?? 0;
   const up = mood === 'scared' ? 1 : 0;
-  const shell = o.shade ? `color-mix(in srgb, ${SHELL} ${Math.round((1 - o.shade) * 100)}%, ${look.body})` : SHELL;
+  const paint = o.shell ?? SHELL;
+  const shell = o.shade ? `color-mix(in srgb, ${paint} ${Math.round((1 - o.shade) * 100)}%, ${look.body})` : paint;
   f.c.save();
   f.c.translate(up * Math.sin(f.n * 46) * S * 0.012, -(o.hop ?? 0) * S);
   const waddle = Math.sin(phase) * 0.085 * move;
   const top = -legs - S * 0.34;
+  const raise = o.raise ?? 0;
+  const lift = Math.max(up, wave);
+  const hand: P = [S * (0.3 + 0.1 * wave + 0.06 * wave * Math.sin(f.n * 11) + 0.17 * (raise > 1 ? 2 - raise : raise)), top + S * (0.32 - 0.52 * lift - 0.24 * raise)];
   const hy = top - S * 0.225 + Math.sin(f.n * 2.2) * S * 0.006 + gy * S * 0.03;
   const bend = Math.sin(f.n * 3 + phase) * S * 0.02 - gx * S * 0.03;
   const tip: P = [-S * 0.12 + bend, hy - S * 0.37];
@@ -50,8 +64,7 @@ export function k7(f: Film, S: number, phase: number, look: Look, o: { on?: numb
     c.fillStyle = look.body; slab(c, -S * 0.305, hy - S * 0.075, S * 0.09, S * 0.15, S * 0.03);
     c.fillStyle = shell; slab(c, -S * 0.27, hy - S * 0.2, S * 0.55, S * 0.4, S * 0.165);
     c.restore();
-    const lift = Math.max(up, wave);
-    limb(c, [[S * 0.19, top + S * 0.09], [S * 0.32, top + S * (0.19 - 0.18 * lift)], [S * (0.3 + 0.1 * wave + 0.06 * wave * Math.sin(f.n * 11)), top + S * (0.32 - 0.52 * lift)]], S * 0.05, look.body);
+    limb(c, [[S * 0.19, top + S * 0.09], [S * (0.32 + 0.03 * raise), top + S * (0.19 - 0.18 * lift)], hand], S * 0.05, look.body);
   });
   f.c.rotate(waddle);
   const { c } = f;
@@ -60,8 +73,9 @@ export function k7(f: Film, S: number, phase: number, look: Look, o: { on?: numb
   c.strokeRect(-S * 0.15, top + S * 0.1, S * 0.17, S * 0.16); c.beginPath(); c.moveTo(S * 0.07, top + S * 0.05); c.lineTo(S * 0.07, top + S * 0.31); c.stroke();
   c.fillStyle = 'rgba(0,0,0,0.4)'; for (const [x, y] of [[0.12, 0.09], [0.17, 0.09], [0.12, 0.14], [0.17, 0.14]] as const) disc(c, S * x, top + S * y, S * 0.012);
   c.fillStyle = 'rgba(0,0,0,0.5)'; for (let i = 0; i < 3; i += 1) { c.beginPath(); c.moveTo(S * (-0.15 + i * 0.06), top + S * 0.26); c.lineTo(S * (-0.12 + i * 0.06), top + S * 0.26); c.lineTo(S * (-0.15 + i * 0.06), top + S * 0.22); c.fill(); }
+  o.held?.(f, hand, S);
   twist(c);
-  glow(f, tip[0], tip[1], S * 0.1, '#ff5a3c', on * (Math.sin(f.n * 4) > 0.2 ? 0.95 : 0.2), true);
+  glow(f, tip[0], tip[1], S * 0.1, o.eye ?? '#ff5a3c', on * (Math.sin(f.n * 4) > 0.2 ? 0.95 : 0.2), true);
   const [lx, ly] = [S * 0.06, hy];
   c.fillStyle = '#07090b'; disc(c, lx, ly, S * 0.158);
   c.strokeStyle = look.body; c.lineWidth = S * 0.026; c.beginPath(); c.arc(lx, ly, S * 0.158, 0, TAU); c.stroke();
@@ -69,7 +83,7 @@ export function k7(f: Film, S: number, phase: number, look: Look, o: { on?: numb
   if (on > 0.01) {
     const [ex, ey] = [lx + gx * S * 0.05, ly + gy * S * 0.045];
     const blink = hash(Math.floor(f.n * 3.1) * 7.7) > 0.93 ? clamp(Math.abs(((f.n * 3.1) % 1) - 0.5) * 2.4) : 1;
-    const color = `rgba(255,${Math.round(lerp(120, 200, on))},${Math.round(lerp(40, 104, on))},${on})`;
+    const color = o.eye ? rgba(o.eye, on) : `rgba(255,${Math.round(lerp(120, 200, on))},${Math.round(lerp(40, 104, on))},${on})`;
     emit(f, (x) => {
       x.save(); x.beginPath(); x.arc(lx, ly, S * 0.145, 0, TAU); x.clip();
       if (mood === 'happy') { x.strokeStyle = color; x.lineCap = 'round'; x.lineWidth = S * 0.05; x.beginPath(); x.arc(ex, ey + S * 0.045, S * 0.078, Math.PI * 1.08, Math.PI * 1.92); x.stroke(); }
@@ -77,9 +91,10 @@ export function k7(f: Film, S: number, phase: number, look: Look, o: { on?: numb
       x.restore();
     });
     if (mood !== 'happy' && blink > 0.7) { c.fillStyle = `rgba(255,252,235,${0.95 * on})`; disc(c, ex + S * 0.028, ey - S * 0.03, S * 0.022); }
-    glow(f, ex, ey, S * 0.5, '#ff9a3d', 0.36 * on * blink);
+    glow(f, ex, ey, S * 0.5, o.eye ?? '#ff9a3d', 0.36 * on * blink);
   }
   c.strokeStyle = 'rgba(255,255,255,0.2)'; c.lineCap = 'round'; c.lineWidth = S * 0.016; c.beginPath(); c.arc(lx, ly, S * 0.12, -2.5, -1.7); c.stroke();
+  o.worn?.(f, [S * 0.005, hy], S);
   f.c.restore();
 }
 

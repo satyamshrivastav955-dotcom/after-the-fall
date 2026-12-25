@@ -39,6 +39,7 @@ export function Neck({ groups, head, bar, foot, skip, hint }: { groups: SkillGro
     target: 0,
     t: 0,
     chips: [],
+    unit: null,
     onHit: (note, played) => { const el = items.current[note.index]; if (el) el.dataset.on = played ? 'true' : 'false'; },
   });
 
@@ -101,6 +102,7 @@ export function Neck({ groups, head, bar, foot, skip, hint }: { groups: SkillGro
             {tab.notes.map((note) => (
               <span key={note.index} ref={(el) => { state.current.chips[note.index] = el; }} className={styles.chip} data-on="false">{note.label}</span>
             ))}
+            <canvas ref={(el) => { state.current.unit = el; }} className={styles.unit} />
           </div>
         )}
         <div className={`container ${styles.copy}`}>
