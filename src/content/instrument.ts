@@ -57,8 +57,8 @@ export const guitarLayers: GuitarLayer[] = [
     fact: 'Hybrid AI NIDS blends supervised, anomaly and sequence models of network traffic into one risk signal. It is a research implementation.',
   },
   {
-    id: 'body', part: 'Body', ...project('reprocheck'),
+    id: 'body', part: 'Body', ...project('worksthere'),
     role: 'Everything else is bolted to it.',
-    fact: 'ReproCheck runs an approved plan twice in independent workspaces and compares what comes out.',
+    fact: 'WorksThere takes only the files git tracks, then installs, builds and tests them in a clean container.',
   },
 ];

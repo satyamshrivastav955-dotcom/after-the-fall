@@ -64,11 +64,13 @@ export function Forge() {
                   <p className="system-card__subtitle">{project.subtitle}</p>
                   <p className="system-card__links">
                     <ExternalLink href={project.repository}>Repository<span className="sr-only">: {project.name}</span></ExternalLink>
+                    {project.links?.map((link) => <ExternalLink key={link.url} href={link.url}>{link.label}<span className="sr-only">: {project.name}</span></ExternalLink>)}
                     {projects[i + 1] && <a className="system-card__next" href={`#system-${projects[i + 1].id}`}>Next: {projects[i + 1].name}</a>}
                   </p>
                 </header>
                 <div className="system-card__body">
                   <p className="system-card__tagline">{project.tagline}</p>
+                  {project.install && <p className="system-card__install"><span>Try it</span> <code>{project.install}</code></p>}
                   <div className="system-card__proof">
                     <span className="system-card__proof-kind">Evidence · {proofLabel[project.proof.kind]}</span>
                     <p>{project.proof.text}</p>

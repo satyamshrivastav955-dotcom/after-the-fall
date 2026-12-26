@@ -1,4 +1,4 @@
-export type ProjectId = 'argus' | 'callshield' | 'graphql-sentinel' | 'hybrid-ai-nids' | 'nexus-1' | 'face-blockchain' | 'taskorbit' | 'student-intelligence' | 'reprocheck';
+export type ProjectId = 'argus' | 'callshield' | 'graphql-sentinel' | 'hybrid-ai-nids' | 'nexus-1' | 'face-blockchain' | 'taskorbit' | 'student-intelligence' | 'worksthere';
 export type ProjectGroup = 'Perception & AI' | 'Security systems' | 'Software & trust';
 export type EvidenceKind = 'implementation' | 'experiment' | 'simulation' | 'roadmap';
 /** Card-level evidence: either one of the evidence kinds, or a recognition such as a hackathon result. */
@@ -47,7 +47,10 @@ export interface Project {
   /** Curated résumé bullets. Falls back to the first sentence of the summary. */
   resumeBullets?: string[];
   related?: { label: string; url: string; description: string };
-  demo?: string;
+  /** Public pages besides the repository, shown next to it. */
+  links?: { label: string; url: string }[];
+  /** The command that runs it, for published tools. */
+  install?: string;
   assets: ProjectAsset[];
   accent: string;
 }

@@ -284,14 +284,26 @@ export function student(): Draw {
   };
 }
 
-/** ReproCheck: one snapshot printed twice, then laid over itself. Whatever differs is drift. */
-export function reprocheck(): Draw {
-  const N = 17;
+/** WorksThere: a copy of everything git tracks goes into an empty container. One file was never committed, and it shows. */
+export function worksthere(): Draw {
   const PAPER = '#dcecff';
-  const DRIFT = '#ffd23e';
-  const cell = (x: number, y: number) => { const m = Math.min(x, N - 1 - x); return hash(m * 13 + y * 71) > 0.47 || (m > 5 && y > 3 && y < 13); };
-  const drift = new Set([44, 45, 62, 131, 148, 149, 150, 203, 204, 221, 236]);
-  return ({ c, w, h, t, p, mouse, cx, cy, r }) => {
+  const LOST = '#ffd23e';
+  const BAD = '#ff9d8e';
+  const GOOD = '#9df5bd';
+  const BLUE = 'rgba(15,63,134,.94)';
+  const FILES = ['README.md', 'requirements.txt', 'app.py', 'helper.py', 'test_app.py'];
+  const MISSING = 3;
+  const ANSWERS = ['WORKS', 'BROKEN', 'COULDN’T TELL'];
+  // Point at a file in the container and it was never committed either: does it still work, and what does one see?
+  const WITHOUT: readonly (readonly [boolean, string])[] = [
+    [true, 'It still works. Nobody knows what it is.'],
+    [false, 'app.py imports requests, but nothing declares it.'],
+    [false, 'app.py is not in git.'],
+    [false, 'app.py imports helper, but helper.py is not in git.'],
+    [true, 'It installs and starts. It has no tests.'],
+  ];
+  const gone = FILES.map(() => 0);
+  return ({ c, w, h, t, dt, p, mouse, cx, cy, r }) => {
     // Drafting grid.
     c.lineWidth = 1;
     const g = 28;
@@ -299,58 +311,113 @@ export function reprocheck(): Draw {
     for (let x = (w / 2) % g; x < w; x += g) { c.moveTo(x, 0); c.lineTo(x, h); }
     for (let y = (h / 2) % g; y < h; y += g) { c.moveTo(0, y); c.lineTo(w, y); }
     c.strokeStyle = 'rgba(220,236,255,.075)'; c.stroke();
-    const printed = smooth(0.02, 0.5, p) * N * N;
-    const merge = smooth(0.56, 0.74, p);
-    const s = (r * 0.98) / N;
-    const size = s * N;
-    const apart = mouse && merge > 0.9 ? clamp((mouse.x - cx) / r, -1, 1) * 0.12 : 0;
-    const gap = lerp(r * 0.56, 0, merge) + Math.abs(apart) * r;
+
+    const size = r * 0.98;
+    const [lx, rx] = [cx - r * 0.56, cx + r * 0.56];
     const y0 = cy - size / 2;
+    const bar = size * 0.1;
     const px = Math.max(12, r * 0.045);
-    [-1, 1].forEach((side) => {
-      const x0 = cx + side * gap - size / 2;
-      c.strokeStyle = rgba(PAPER, 0.8); c.lineWidth = 1.4; c.strokeRect(x0 - 8, y0 - 8, size + 16, size + 16);
-      for (let i = 0; i < N * N && i < printed; i += 1) {
-        const [x, y] = [i % N, Math.floor(i / N)];
-        const odd = side > 0 && drift.has(i);
-        if (cell(x, y) === odd) continue;
-        const fresh = Math.max(0, 1 - (printed - i) / 12);
-        c.fillStyle = rgba(fresh > 0 ? '#ffffff' : PAPER, merge > 0.5 ? 0.42 : 0.82);
-        c.fillRect(x0 + x * s + 1, y0 + y * s + 1, s - 2, s - 2);
+    const [cw, ch] = [size * 0.86, size * 0.135];
+    const slot = (i: number) => y0 + bar + ((size - bar) * (i + 0.5)) / FILES.length;
+
+    // The story: copy, run, fail, fetch, run again.
+    const first = smooth(0.4, 0.52, p);
+    const failed = p >= 0.52;
+    const pick = smooth(0.58, 0.63, p);
+    const walk = smooth(0.63, 0.76, p);
+    const drop = smooth(0.77, 0.83, p);
+    const again = smooth(0.85, 0.93, p);
+    const done = again >= 1;
+    const over = done && mouse && Math.abs(mouse.x - rx) < size / 2 ? FILES.findIndex((_, i) => Math.abs(mouse.y - slot(i)) < ch * 0.62) : -1;
+    FILES.forEach((_, i) => { gone[i] = dt ? ease(gone[i], over === i ? 1 : 0, 12, dt) : 0; });
+    const answer = over >= 0 ? (WITHOUT[over][0] ? 0 : 1) : done ? 0 : failed && drop < 1 ? 1 : -1;
+    const tint = answer === 0 ? GOOD : answer === 1 ? BAD : PAPER;
+
+    const card = (x: number, y: number, name: string, ink: string, o: { a?: number; k?: number; dashed?: boolean; mark?: 'ok' | 'no' } = {}) => {
+      const [bw, bh, a, k] = [cw, ch, o.a ?? 1, o.k ?? 1];
+      if (a <= 0.01) return;
+      c.save(); c.translate(x, y); c.scale(k, k); c.globalAlpha *= a;
+      c.beginPath(); c.roundRect(-bw / 2, -bh / 2, bw, bh, bh * 0.16);
+      if (!o.dashed) { c.fillStyle = BLUE; c.fill(); }
+      c.setLineDash(o.dashed ? [bh * 0.22, bh * 0.2] : []); c.strokeStyle = ink; c.lineWidth = Math.max(1.3, r * 0.0045); c.stroke(); c.setLineDash([]);
+      c.font = sans(Math.max(10.5, bh * 0.44), 600); c.fillStyle = ink; c.textBaseline = 'middle'; c.fillText(name, -bw / 2 + bh * 0.42, bh * 0.04); c.textBaseline = 'alphabetic';
+      if (o.mark) {
+        const [m, q] = [bw / 2 - bh * 0.55, bh * 0.17];
+        if (o.mark === 'ok') line(c, [[m - q, 0], [m - q * 0.2, q * 0.8], [m + q, -q * 0.8]]);
+        else { c.beginPath(); c.moveTo(m - q, -q); c.lineTo(m + q, q); c.moveTo(m + q, -q); c.lineTo(m - q, q); }
+        c.strokeStyle = o.mark === 'ok' ? GOOD : BAD; c.lineWidth = Math.max(1.8, bh * 0.09); c.lineCap = 'round'; c.stroke(); c.lineCap = 'butt';
       }
-      if (printed < N * N) {
-        const row = Math.floor(printed / N);
-        const y = y0 + (row + 0.5) * s;
-        const x = x0 + (printed % N) * s;
-        line(c, [[x0 - 20, y], [x0 + size + 20, y]]); c.strokeStyle = rgba('#ffffff', 0.55); c.lineWidth = 1; c.stroke();
-        halo(c, x, y, s * 3, '#ffffff', 0.7); c.fillStyle = '#fff'; c.fillRect(x - 7, y - 11, 14, 22);
-      }
-      c.font = sans(px, 600); c.fillStyle = rgba(PAPER, 1 - merge); c.textAlign = 'center';
-      c.fillText(`${side < 0 ? 'BUILD A' : 'BUILD B'}${printed < N * N ? '' : ' · exit 0 ✓'}`, x0 + size / 2, y0 + size + 24 + px * 0.6); c.textAlign = 'left';
-      // Two of the same K-7, printed from one drawing. Look at the antenna.
-      const S = r * 0.4;
-      const from = printed < N * N ? [((printed % N) / N - 0.5) * 1.4, 0.9] as const : [-side * (1 - merge) * 0.9, 0] as const;
-      const going = merge > 0 && merge < 1 ? 1 : 0;
-      c.globalAlpha = lerp(1, 0.6, merge);
-      sketch(c, x0 + size / 2, y0 - 9, S, PAPER, { width: Math.max(1.4, r * 0.006), fill: merge > 0.5 ? undefined : 'rgba(15,63,134,.9)', droop: side > 0, look: [from[0] * (side > 0 ? 1 : 1), from[1]], phase: merge * 22, moving: going });
-      c.globalAlpha = 1;
+      c.restore();
+    };
+
+    // One's own computer: a window with everything in it.
+    c.strokeStyle = rgba(PAPER, 0.8); c.lineWidth = 1.4; c.strokeRect(lx - size / 2 - 8, y0 - 8, size + 16, size + 16);
+    line(c, [[lx - size / 2 - 8, y0 + bar * 0.62], [lx + size / 2 + 8, y0 + bar * 0.62]]); c.strokeStyle = rgba(PAPER, 0.35); c.stroke();
+    for (let i = 0; i < 3; i += 1) { c.beginPath(); c.arc(lx - size / 2 + bar * (0.25 + i * 0.42), y0 + bar * 0.27 - 4, Math.max(1.8, bar * 0.11), 0, TAU); c.fillStyle = rgba(PAPER, 0.6); c.fill(); }
+    // Somebody else's: a shipping container with nothing inside.
+    c.beginPath(); for (let i = 1; i < 14; i += 1) { const x = rx - size / 2 + (size * i) / 14; c.moveTo(x, y0 - 8); c.lineTo(x, y0 + size + 8); } c.strokeStyle = rgba(PAPER, 0.09); c.lineWidth = 1; c.stroke();
+    c.strokeStyle = rgba(tint, answer === 1 ? 0.7 + 0.3 * Math.sin(t * 6) : 0.9); c.lineWidth = answer >= 0 ? 2.4 : 1.4; c.strokeRect(rx - size / 2 - 8, y0 - 8, size + 16, size + 16);
+    c.fillStyle = tint; const nut = Math.max(5, r * 0.026);
+    for (const a of [-1, 1]) for (const b of [0, 1]) c.fillRect(rx + a * (size / 2 + 8) - nut / 2, y0 - 8 + b * (size + 16) - nut / 2, nut, nut);
+
+    // The files, and the places they are expected in.
+    FILES.forEach((name, i) => {
+      const y = slot(i);
+      const lost = i === MISSING;
+      card(lx, y, name, lost && pick < 0.5 ? LOST : PAPER, { dashed: lost && pick < 0.5, a: lost && failed && pick < 0.5 ? 0.72 + 0.28 * Math.sin(t * 6) : 1 });
+      const blank = lost && failed && drop < 1;
+      c.beginPath(); c.roundRect(rx - cw / 2, y - ch / 2, cw, ch, ch * 0.16); c.setLineDash([4, 6]); c.strokeStyle = blank ? rgba(BAD, 0.6 + 0.4 * Math.sin(t * 6)) : rgba(PAPER, 0.24); c.lineWidth = blank ? 2 : 1; c.stroke(); c.setLineDash([]);
+      if (gone[i] > 0.02) card(rx, y, name, WITHOUT[i][0] ? PAPER : BAD, { dashed: true, a: gone[i] });
+      const reach = (i + 0.5) / FILES.length;
+      const mark = over >= 0 ? (over === i ? undefined : !WITHOUT[over][0] && i === 2 ? 'no' : 'ok') : again > reach ? 'ok' : failed && drop < 1 && i === 2 ? 'no' : first > 0 && again === 0 && i < 2 && first * 0.7 > reach ? 'ok' : undefined;
+      if (lost) { if (drop >= 1) card(rx, y, name, PAPER, { mark, a: 1 - gone[i] }); return; }
+      const turn = i > MISSING ? i - 1 : i;
+      const k = smooth(0.05 + turn * 0.055, 0.19 + turn * 0.055, p);
+      if (k > 0) card(lerp(lx, rx, k), y - Math.sin(Math.PI * k) * r * 0.16, name, PAPER, { mark: k >= 1 ? mark : undefined, a: 1 - gone[i] });
     });
-    // The check: a line sweeps the overlay, and each difference is ringed.
-    const sweep = smooth(0.74, 0.92, p);
-    if (sweep > 0) {
-      const sx = cx - size / 2 + sweep * size;
-      line(c, [[sx, y0 - r * 0.46], [sx, y0 + size + 26]]); glow(c, DRIFT, 1.6, 1 - smooth(0.96, 1, sweep));
-      drift.forEach((i) => {
-        const [x, y] = [cx - size / 2 + ((i % N) + 0.5) * s, y0 + (Math.floor(i / N) + 0.5) * s];
-        if (x > sx) return;
-        c.fillStyle = DRIFT; c.fillRect(x - s / 2 + 1, y - s / 2 + 1, s - 2, s - 2);
-        c.strokeStyle = rgba(DRIFT, 0.5 + 0.5 * Math.sin(t * 6 + i)); c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, s * 1.15, 0, TAU); c.stroke();
-      });
-      const S = r * 0.4;
-      if (sx > cx - S * 0.1) {
-        c.strokeStyle = rgba(DRIFT, 0.6 + 0.4 * Math.sin(t * 6)); c.lineWidth = 2; c.beginPath(); c.ellipse(cx - S * 0.21, y0 - 9 - S * 1.05, S * 0.24, S * 0.2, 0, 0, TAU); c.stroke();
-      }
-      c.textAlign = 'center'; c.font = sans(px * 1.25, 600); c.fillStyle = rgba(DRIFT, sweep); c.fillText('BOTH PASSED. NOT THE SAME.', cx, y0 + size + 46); c.textAlign = 'left';
+
+    // Install, build, test: a line runs down the container. The first time it does not get far.
+    const run = again > 0 ? again : first * 0.7;
+    if ((first > 0 && !failed) || (again > 0 && !done)) { const y = y0 + bar + (size - bar) * run; line(c, [[rx - size / 2 - 8, y], [rx + size / 2 + 8, y]]); glow(c, '#ffffff', 1.6, 0.9); }
+
+    // K-7 stands on the computer where it works, sees what is missing and carries it over.
+    const S = r * 0.4;
+    const hop = leap((walk - 0.4) / 0.2);
+    const cheer = leap((p - 0.93) / 0.035).up;
+    const kx = lerp(lx, rx, walk) - S * 0.1 * (1 - walk);
+    const ky = y0 - 9;
+    const lift = hop.up * 0.24 + cheer * 0.22;
+    const eyes = failed && pick === 0 ? [0.5, 1] as const : drop > 0 && !done ? [0, 1] as const : [0.9, 0.7] as const;
+    sketch(c, kx, ky, S, PAPER, { width: Math.max(1.4, r * 0.006), fill: 'rgba(15,63,134,.94)', look: done && over < 0 ? [0, 0] : eyes, raise: cheer, hop: lift, droop: answer === 1 && pick === 0, happy: done && answer === 0, phase: walk * 26, moving: walk > 0 && walk < 1 ? 1 - hop.up : 0 });
+    if (pick > 0 && drop < 1) {
+      // Held in front like a sign, so the name can be read all the way across.
+      const arms: [number, number] = [kx + S * 0.03, ky - S * (0.35 + lift) + Math.sin(walk * 26) * S * 0.02];
+      const [x, y] = drop > 0 ? [lerp(arms[0], rx, drop), lerp(arms[1], slot(MISSING), drop * drop)] : [lerp(lx, arms[0], pick), lerp(slot(MISSING), arms[1], pick)];
+      card(x, y, FILES[MISSING], LOST, { k: lerp(1, 0.66, Math.min(pick, 1 - drop)) });
     }
+
+    // What it says.
+    c.textAlign = 'center';
+    let y = y0 + size + 24 + px * 0.6;
+    c.font = sans(px * 0.92, 600); c.fillStyle = rgba(PAPER, 0.85);
+    c.fillText('YOUR COMPUTER', lx, y); c.fillText('CLEAN CONTAINER', rx, y);
+    y += px * 2.35;
+    c.font = sans(px, 700);
+    const wide = ANSWERS.map((word) => c.measureText(word).width + px * 1.5);
+    let x = cx - (wide.reduce((a, b) => a + b, 0) + px) / 2;
+    ANSWERS.forEach((word, i) => {
+      const on = i === answer;
+      c.beginPath(); c.roundRect(x, y - px * 1.18, wide[i], px * 1.75, px * 0.4);
+      if (on) { c.fillStyle = tint; c.fill(); } else { c.strokeStyle = rgba(PAPER, 0.28); c.lineWidth = 1; c.stroke(); }
+      c.fillStyle = on ? '#0a2a5e' : rgba(PAPER, 0.55); c.fillText(word, x + wide[i] / 2, y);
+      x += wide[i] + px * 0.5;
+    });
+    const says = over >= 0 ? WITHOUT[over][1] : done ? 'It works there, too.' : again > 0 || (first > 0 && !failed) ? 'Install. Build. Test.' : pick > 0 ? 'git add helper.py' : failed ? WITHOUT[MISSING][1] : 'Only the files that git tracks go along.';
+    let q = px * 1.12;
+    c.font = sans(q, 600);
+    const fit = Math.min(1, (r * 2.12) / c.measureText(says).width);
+    if (fit < 1) { q = Math.max(11, q * fit); c.font = sans(q, 600); }
+    c.fillStyle = pick > 0 && again === 0 ? LOST : tint; c.fillText(says, cx, y + px * 2.15);
+    c.textAlign = 'left';
   };
 }

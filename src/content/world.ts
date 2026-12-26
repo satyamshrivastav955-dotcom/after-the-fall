@@ -152,7 +152,7 @@ export const campLog: Record<string, string> = {
   'face-blockchain': 'Two people said they were the cook. One of them was.',
   taskorbit: 'Everybody in camp got a job. K-7 got a planet.',
   'student-intelligence': 'The camp school. K-7 is repeating a year.',
-  reprocheck: 'We built the power core twice. Only one of them hums.',
+  worksthere: 'It only ran in our garage. K-7 had left a part on the bench.',
 };
 
 export const recordLabels = {

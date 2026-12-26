@@ -1,7 +1,7 @@
 import type { ProjectId } from '@/content/types';
 import type { Draw } from './kit';
 import { argus, callshield, nexus, nids, sentinel } from './scenes-a';
-import { face, orbit, reprocheck, student } from './scenes-b';
+import { face, orbit, student, worksthere } from './scenes-b';
 
 /** One drawing per project: an illustration of what it does, never a screenshot, with no figures in it. */
 export const scenes: Record<ProjectId, () => Draw> = {
@@ -13,5 +13,5 @@ export const scenes: Record<ProjectId, () => Draw> = {
   'face-blockchain': face,
   taskorbit: orbit,
   'student-intelligence': student,
-  reprocheck,
+  worksthere,
 };

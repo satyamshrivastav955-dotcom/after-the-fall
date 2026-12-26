@@ -74,7 +74,7 @@ It is one long scrolling page, presented as five locations, plus a few separate 
 6. **Face Blockchain:** image-provenance verification with face features, reverse image search, canonical evidence records and blockchain anchoring.
 7. **TaskOrbit:** a role-aware project delivery workspace (React, TypeScript, Firebase).
 8. **Student Intelligence:** explainable academic-risk prediction with SHAP, counterfactuals and a fairness audit.
-9. **ReproCheck:** a "build twice, compare, explain" reproducibility checker that writes JSON receipts.
+9. **WorksThere:** one command that checks whether a project works on somebody else's computer, in a clean container, and says what is missing. *(Called ReproCheck before its 1.0.0.)*
 
 **Skills (5 groups):** Languages (Python, C++, C, Java, SQL, Solidity) · ML & data · Backend & data stores · Testing & practices · AI & tools.
 
