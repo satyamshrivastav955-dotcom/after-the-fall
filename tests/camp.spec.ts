@@ -33,7 +33,8 @@ test('reading a project lights its lamp, and the lamp stays on after a reload', 
     const { top, height } = card.getBoundingClientRect();
     window.scrollTo({ top: top + scrollY + Math.max(innerHeight, height - 2.2 * innerHeight), behavior: 'instant' });
   });
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('atf-camp'))).toContain(projects[0].id);
+  // A second of reading counts drawn frames only, and the film may still be holding the page on a slow computer.
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('atf-camp')), { timeout: 20_000 }).toContain(projects[0].id);
   await expect(note).toContainText(`1 / ${projects.length}`);
   await page.reload();
   await expect(note).toContainText(`1 / ${projects.length}`);

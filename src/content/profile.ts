@@ -90,6 +90,6 @@ export const roleLine = 'Computer Engineering · Software Developer · AI System
 export const editorial = {
   seo: {
     title: 'Satyam Shrivastav — After the Fall',
-    description: 'Engineering portfolio of Satyam Shrivastav, B.Tech Computer Engineering student at VIT Pune: AI systems, security tools and full-stack software, with nine projects documented alongside their evidence and limits.',
+    description: 'Engineering portfolio of Satyam Shrivastav, B.Tech Computer Engineering student at VIT Pune: AI systems, security tools and full-stack software, with ten projects documented alongside their evidence and limits.',
   },
 };

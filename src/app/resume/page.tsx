@@ -21,7 +21,7 @@ export default async function ResumePage() {
     subtitle: project.subtitle,
     bullets: project.resumeBullets ?? [firstSentence(project.summary)],
     stack: project.stack,
-    repository: project.repository,
+    link: project.repository ?? profile.siteUrl,
     group: project.group,
     team: Boolean(project.contribution),
   }));

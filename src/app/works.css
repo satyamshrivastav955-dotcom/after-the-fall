@@ -10,12 +10,13 @@
 [data-world='taskorbit'] { --bg: #120d2e; --fg: #f3ecff; --acc: #ffb45c; }
 [data-world='student-intelligence'] { --bg: #f1ead9; --fg: #1d2a55; --acc: #a1251c; }
 [data-world='worksthere'] { --bg: #0f3f86; --fg: #eef5ff; --acc: #ffd23e; }
+[data-world='after-the-fall'] { --bg: #0b1a20; --fg: #f3e9d2; --acc: #ffb45c; }
 
 /* ---------- Index ---------- */
 /* The blurred street stays visible behind the dark pane (film-mount.tsx); solid until there is one. */
 .forge { background: var(--void-deep); }
 html[data-offscreen='true'] :is(.forge, .horizon) { background: rgb(8 16 21 / .56); }
-.forge-head { display: grid; gap: 3rem 5rem; align-content: center; min-height: 100svh; padding-block: calc(var(--nav-h) + 4rem) 6rem; }
+.forge-head { display: grid; gap: 3rem 5rem; align-content: center; min-height: 100svh; padding-block: calc(var(--nav-h) + clamp(2.5rem, 7svh, 4rem)) 6rem; }
 .forge-count { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0; }
 .forge-index ol { margin: 0; padding: 0; list-style: none; }
 .forge-index a {
@@ -29,7 +30,7 @@ html[data-offscreen='true'] :is(.forge, .horizon) { background: rgb(8 16 21 / .5
 .forge-index__name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.2rem, min(3.3svh, 2vw), 1.8rem); line-height: 1.15; letter-spacing: -.01em; transition: transform .45s var(--ease-out), color .2s; }
 .forge-index__what { grid-column: 2; font-size: .92rem; color: var(--ink-dim); transition: transform .45s var(--ease-out), color .2s; }
 .forge-index a:hover > *, .forge-index a:focus-visible > * { transform: translateX(.7rem); color: var(--fg); }
-/* The camp: nine lamps on a wire (live/acts.ts). Only where things may move. */
+/* The camp: one lamp per project on a wire (live/acts.ts). Only where things may move. */
 .camp { display: none; }
 .camp:has(.camp__scene) { display: grid; gap: .6rem; }
 .camp__scene { width: 100%; max-width: 24rem; height: clamp(9rem, 27svh, 15rem); }
@@ -41,7 +42,7 @@ html[data-offscreen='true'] :is(.forge, .horizon) { background: rgb(8 16 21 / .5
   .forge-head > .section-head { grid-area: head; }
   .forge-head > .forge-count { grid-area: count; align-self: end; }
   .forge-index { grid-area: index; }
-  .forge-index a { grid-template-columns: 2.6rem minmax(0, 1fr) auto; padding-block: clamp(.7rem, 2.1svh, 1.35rem); }
+  .forge-index a { grid-template-columns: 2.6rem minmax(0, 1fr) auto; padding-block: clamp(.55rem, 1.65svh, 1.2rem); }
   .forge-index__name { white-space: nowrap; }
   .forge-index__what { grid-column: 3; text-align: right; }
 }

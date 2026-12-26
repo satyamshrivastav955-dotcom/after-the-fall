@@ -13,7 +13,8 @@ export interface ResumeProject {
   subtitle: string;
   bullets: string[];
   stack: string[];
-  repository: string;
+  /** The repository, or the site itself while there is no public one. */
+  link: string | null;
   group: string;
   team: boolean;
 }
@@ -132,7 +133,7 @@ export function ResumeView({ projects, qrSvg, resumeHref, vcardHref }: ResumeVie
                   <h3>{project.name}<span className="resume-subtitle"> — {project.subtitle}</span>{project.team && <span className="resume-tag">Team project</span>}</h3>
                   <ul className="resume-bullets">{project.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
                   <p className="resume-stack">{project.stack.join(' · ')}</p>
-                  <a className="resume-repo" href={project.repository} target="_blank" rel="noopener noreferrer">{display(project.repository)}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
+                  {project.link && <a className="resume-repo" href={project.link} target="_blank" rel="noopener noreferrer">{display(project.link)}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>}
                 </div>
               </article>
             ))}

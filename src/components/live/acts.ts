@@ -12,7 +12,7 @@ export interface Act { c: CanvasRenderingContext2D; w: number; h: number; t: num
 
 const LAMPS: Record<ProjectId, string> = {
   argus: '#7fe0a6', callshield: '#ff7486', 'graphql-sentinel': '#c3a6ff', 'hybrid-ai-nids': '#6fbdff', 'nexus-1': '#ffc02e',
-  'face-blockchain': '#cfe9f7', taskorbit: '#ffa24a', 'student-intelligence': '#ff8f6b', worksthere: '#7aa4ff',
+  'face-blockchain': '#cfe9f7', taskorbit: '#ffa24a', 'student-intelligence': '#ff8f6b', worksthere: '#7aa4ff', 'after-the-fall': '#ffe2a8',
 };
 
 /** A sagging wire with one bulb per project. The ones that have been seen are on. */
@@ -43,7 +43,7 @@ function wire() {
   };
 }
 
-/** Over the index: nine lamps on a wire, and the one who hung them. */
+/** Over the index: one lamp per project on a wire, and the one who hung them. */
 export function index() {
   const unit = new Unit();
   const lamps = wire();

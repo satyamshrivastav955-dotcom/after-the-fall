@@ -250,6 +250,44 @@ export const projects: Project[] = [
       { label: 'PyPI', url: 'https://pypi.org/project/worksthere/' },
     ],
   },
+  {
+    // Source: this repository (README.md, docs/performance.md, tests/).
+    id: 'after-the-fall', number: '10', name: 'After the Fall', subtitle: 'This portfolio, drawn by code',
+    category: 'CREATIVE ENGINEERING · FRONTEND', group: 'Software & trust', accent: '#d8c7a4',
+    tagline: 'A film, a city and ten projects, drawn live in your browser. You are inside it.',
+    short: 'The site you are looking at.',
+    summary: 'After the Fall is this portfolio: a thirty-second animated film, a city to walk through and a live scene for every project, all drawn by code in the browser. The film, the city and the scenes contain no video.',
+    overview: [
+      'Most portfolios describe the work. This one is also a piece of it: the page draws a film, a walk through a ruined city, a guitar neck that plays the skills and one scene per project while the visitor scrolls.',
+      'All of that sits on top of an ordinary page. The complete text is in the HTML, so the content is there without JavaScript, without WebGL and with reduced motion.',
+      'Fact and fiction are kept apart: the story is always tagged, and every technical claim is listed with its source.',
+    ],
+    stack: ['Next.js', 'React', 'TypeScript', 'Canvas 2D', 'Three.js', 'React Three Fiber', 'GSAP', 'Playwright'],
+    features: ['A thirty-second film painted live on a canvas', 'One live scene per project, drawn only while it is on screen', 'Skills on a playable 3D guitar neck', 'Complete content without JavaScript, WebGL or motion', 'A printable résumé from the same data', 'Static export without a backend, analytics or cookies'],
+    architecture: [
+      { name: 'Content', detail: 'Facts and fiction live in separate typed modules.' },
+      { name: 'Export', detail: 'Next.js writes complete static HTML.' },
+      { name: 'Enhance', detail: 'Canvas 2D and WebGL layers attach themselves to the finished page.' },
+      { name: 'Check', detail: 'End-to-end tests run against the exported site, on a desktop and a phone profile.' },
+    ],
+    decisions: [
+      { title: 'Move like a film, scroll like a page', text: 'Characters get a new drawing 8 to 30 times a second but move on every frame, as in traditional animation.' },
+      { title: 'Never block the entrance', text: 'While the graphics card paints the sets, the page polls a WebGL fence instead of waiting for a pixel. The longest block after the first three seconds went from 1.7 s to about 0.13 s.' },
+    ],
+    evidence: [
+      { kind: 'implementation', title: 'Tested as exported', text: '31 end-to-end tests cover navigation, the entrance, the paths without JavaScript and motion, accessibility and layout. Automated axe checks report no serious or critical violations on the tested pages.' },
+      { kind: 'experiment', title: 'Measured on one laptop', text: 'Between 41 and 132 frames per second across the scenes in a production build at 1440 × 810 on mains power (2026-12-25), mostly single runs.' },
+    ],
+    proof: { kind: 'implementation', text: '31 end-to-end tests run against the exported site. 41 to 132 frames per second across its scenes, measured on one laptop, mostly in single runs. The page also works without JavaScript or WebGL.' },
+    limitations: 'Frame rates come from one laptop and are not a benchmark. The film needs several seconds to prepare on a first visit. Automated accessibility checks do not replace testing with people.',
+    resumeBullets: [
+      'Interactive portfolio with a thirty-second animated film, an explorable city and a live scene for every project, drawn in the browser with Canvas 2D and Three.js instead of video.',
+      'Static Next.js export whose full content works without JavaScript, WebGL or motion, covered by 31 end-to-end tests including automated accessibility checks.',
+    ],
+    // The repository is private. Set `repository` once it is public; the card and the résumé then link to it.
+    assets: [],
+    links: [{ label: 'Back to the start', url: '#top' }, { label: 'Credits', url: '/credits/' }],
+  },
 ];
 
 export function getProject(id: string) {

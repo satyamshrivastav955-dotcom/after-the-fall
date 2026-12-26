@@ -80,7 +80,9 @@ test('every Forge card shows the real name and a separate IN-UNIVERSE label', as
     const tag = card.locator('[data-in-universe]');
     await expect(tag).toHaveCount(1);
     await expect(tag).toHaveText(IN_UNIVERSE);
-    await expect(card.locator(`a[href="${project.repository}"]`)).toHaveCount(1);
+    // A project without a public repository must not link to one that visitors cannot open.
+    if (project.repository) await expect(card.locator(`a[href="${project.repository}"]`)).toHaveCount(1);
+    else await expect(card.getByText('Repository')).toHaveCount(0);
   }
 });
 

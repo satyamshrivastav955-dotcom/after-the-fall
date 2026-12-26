@@ -21,7 +21,7 @@ const proofLabel: Record<ProofKind, string> = {
 const layouts = ['low', 'side', 'flip'] as const;
 
 /**
- * 03 The Forge: an index of all nine projects, then each one as its own full-screen chapter with a live scene
+ * 03 The Forge: an index of all projects, then each one as its own full-screen chapter with a live scene
  * (components/live). Equal weight for all: same length, same facts, a different world each. A chapter opens with its
  * scene, its name and one line; the facts follow on a pane of glass as the visitor scrolls on.
  * The real name is the heading; what it did for the camp is a story, comes last and is always tagged.
@@ -63,8 +63,8 @@ export function Forge() {
                   <h3 id={`system-${project.id}-name`}>{project.name}</h3>
                   <p className="system-card__subtitle">{project.subtitle}</p>
                   <p className="system-card__links">
-                    <ExternalLink href={project.repository}>Repository<span className="sr-only">: {project.name}</span></ExternalLink>
-                    {project.links?.map((link) => <ExternalLink key={link.url} href={link.url}>{link.label}<span className="sr-only">: {project.name}</span></ExternalLink>)}
+                    {project.repository && <ExternalLink href={project.repository}>Repository<span className="sr-only">: {project.name}</span></ExternalLink>}
+                    {project.links?.map((link) => /^[#/]/.test(link.url) ? <a key={link.url} href={link.url}>{link.label}</a> : <ExternalLink key={link.url} href={link.url}>{link.label}<span className="sr-only">: {project.name}</span></ExternalLink>)}
                     {projects[i + 1] && <a className="system-card__next" href={`#system-${projects[i + 1].id}`}>Next: {projects[i + 1].name}</a>}
                   </p>
                 </header>

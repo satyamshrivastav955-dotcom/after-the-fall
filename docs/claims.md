@@ -63,6 +63,11 @@ The Forge card shows each project's **proof line** (`project.proof`) with its ki
 | WorksThere | About 50 kinds of failure explained; Python, JS/TS, Go, Rust, Java, C/C++, C#, PHP, Ruby and more; CLI, GitHub Action and MCP server | `README.md`, `docs/causes.md`, `docs/agents.md`, `action.yml` | repository-reported | "usually a fix", never "always" |
 | WorksThere | Python ≥ 3.12, MIT licence, no runtime dependencies in the base install; stack Python 3.12, Docker / Podman, GitHub Actions, pytest, mypy (strict), Ruff | `pyproject.toml` (`dependencies = []`, `strict = true`) | repository-reported | "base install": the terminal and MCP extras do have dependencies |
 | WorksThere | Repository, website and PyPI links | the three addresses, opened 2026-12-26 | verified-here | version 1.0.0 on PyPI since 2026-12-26 |
+| After the Fall | 31 end-to-end tests against the exported site, on a desktop and a phone profile; axe reports no serious or critical violations on the tested pages | `tests/`, run with `npm test` | verified-here | "Automated accessibility checks do not replace testing with people." |
+| After the Fall | 41 to 132 frames per second across the scenes | `docs/performance.md` (production build, 1440 × 810, mains power, 2026-12-25) | measured here, mostly single runs | "measured on one laptop, mostly in single runs"; "not a benchmark" |
+| After the Fall | Longest block after the first three seconds: 1.7 s before, about 0.13 s after | `docs/performance.md` | measured here on one laptop | "about" |
+| After the Fall | Complete content without JavaScript, WebGL or motion; static export without a backend, analytics or cookies; no video in the film, city or scenes | the exported `out/`; the no-JavaScript and reduced-motion tests | verified-here | none |
+| After the Fall | No repository link on the card or résumé | the repository is private | verified-here | set `repository` in `projects.ts` once it is public |
 | All other repo links | `ai-surveillance`, `hybrid-ai-nids`, `language-to-action-robot-agent`, `face-blockchain-verification`, `taskorbit`, `student-performance-prediction-system` | `git remote` of the matching `PROJECTS\*` folder | verified-here (local remote config; public visibility not checked) | none |
 
 ## Drawings that carry data
@@ -72,7 +77,7 @@ The Forge card shows each project's **proof line** (`project.proof`) with its ki
 | Archive skyline | One tower per 7 days of the snapshot, one lit window per contribution (716 across 53 towers). The dim buildings behind carry no data. | `src/content/generated/stats.json` via `src/lib/weeks.ts` | The daily counts add up to the 716 shown (checked 2026-12-22) |
 | Project scenes | Illustrations of what each project does. No measurements; captioned "Illustration, not a screenshot". | `src/content/projects.ts` | none |
 | K-7, everywhere on the page | Fiction. K-7 plays the skill labels, helps in the project scenes and pastes the posters. Nothing K-7 does stands for a result. On the skyline K-7 lights the same windows that carry the contribution counts. | `src/components/live/unit.ts`, `acts.ts`, `src/components/strings/rider.ts` | none |
-| Lamps and "n / 9" | How many of the nine projects this visitor has opened in this tab. Not a statistic about Satyam. | `src/components/live/camp.ts` | Counted against the list of projects in the tests |
+| Lamps and "n / 10" | How many of the ten projects this visitor has opened in this tab. Not a statistic about Satyam. | `src/components/live/camp.ts` | Counted against the list of projects in the tests |
 | Camp log lines | Fiction, one per project, always tagged IN-UNIVERSE | `campLog` in `src/content/world.ts` | none |
 
 ## Open questions for Satyam

@@ -153,6 +153,7 @@ export const campLog: Record<string, string> = {
   taskorbit: 'Everybody in camp got a job. K-7 got a planet.',
   'student-intelligence': 'The camp school. K-7 is repeating a year.',
   worksthere: 'It only ran in our garage. K-7 had left a part on the bench.',
+  'after-the-fall': 'K-7 found this archive inside the archive. It waved back.',
 };
 
 export const recordLabels = {

@@ -65,7 +65,7 @@ It is one long scrolling page, presented as five locations, plus a few separate 
 - NASA Missions Dashboard (Journal of Computer Science Engineering and Software Testing, 2026).
 - Ensemble machine learning for semantic query threat detection in GraphQL APIs (IET Conference Proceedings, 2026, with DOI).
 
-**Projects (9 equal cards).** Each card has the real name, an IN-UNIVERSE codename, a summary, the stack, a proof line and its limitations.
+**Projects (10 equal cards).** Each card has the real name, an IN-UNIVERSE codename, a summary, the stack, a proof line and its limitations.
 1. **ARGUS:** offline AI video intelligence for the edge. Detection, tracking, pose-based events and a vision-language model, quantized for local hardware.
 2. **CallShield:** multimodal scam and impersonation defence. Voice, video and message signals feed an explainable risk workflow. *(Its details are being reconciled with its latest README.)*
 3. **GraphQL-Sentinel:** an open-source GraphQL security gateway. It parses each query, scores the risk with rules plus ML, and decides ALLOW / THROTTLE / BLOCK with an audit trail. Two papers are linked to it.
@@ -75,6 +75,7 @@ It is one long scrolling page, presented as five locations, plus a few separate 
 7. **TaskOrbit:** a role-aware project delivery workspace (React, TypeScript, Firebase).
 8. **Student Intelligence:** explainable academic-risk prediction with SHAP, counterfactuals and a fairness audit.
 9. **WorksThere:** one command that checks whether a project works on somebody else's computer, in a clean container, and says what is missing. *(Called ReproCheck before its 1.0.0.)*
+10. **After the Fall:** this portfolio. A film, a city and a live scene per project, drawn by code in the browser, on top of a page that also works without JavaScript.
 
 **Skills (5 groups):** Languages (Python, C++, C, Java, SQL, Solidity) · ML & data · Backend & data stores · Testing & practices · AI & tools.
 
@@ -91,7 +92,7 @@ It is one long scrolling page, presented as five locations, plus a few separate 
 - **Availability line** (for example "open to ML / backend internships from …"): not set.
 - **Résumé PDF download:** not linked yet.
 - **Project media** (screenshots, demo videos): removed until I add the real files.
-- **Project deep-dives:** planned dossier pages for ARGUS, GraphQL-Sentinel and Hybrid AI NIDS, plus architecture diagrams for all nine projects.
+- **Project deep-dives:** planned dossier pages for ARGUS, GraphQL-Sentinel and Hybrid AI NIDS, plus architecture diagrams for all ten projects.
 - **3D scenes for the other four locations:**
   - The Underground (terminals, workbenches)
   - The Forge (industrial workshop)

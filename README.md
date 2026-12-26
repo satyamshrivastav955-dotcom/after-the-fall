@@ -45,7 +45,7 @@ Three rules hold it together:
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/02-underground.jpg" alt="The Underground: skills as notes on a 3D guitar neck, with K-7 balancing on a string"><br><b>02 · The Underground</b><br>Skills as notes on a 3D guitar neck. Scroll to play, move the mouse to strum.</td>
-    <td width="50%"><img src="docs/images/03-forge.jpg" alt="The Forge: the ARGUS project with detection boxes around walking figures and K-7"><br><b>03 · The Forge</b><br>Nine projects, each with its own world, scene and evidence.</td>
+    <td width="50%"><img src="docs/images/03-forge.jpg" alt="The Forge: the ARGUS project with detection boxes around walking figures and K-7"><br><b>03 · The Forge</b><br>Ten projects, each with its own world, scene and evidence.</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/04-archive.jpg" alt="The Archive: hackathon wins as printed posters"><br><b>04 · The Archive</b><br>Hackathon wins as posters, papers as records, GitHub activity as a skyline.</td>
@@ -57,7 +57,7 @@ There is also a plain, printable [résumé](https://satyam-after-the-fall.vercel
 
 ## Projects
 
-<img src="docs/images/projects.jpg" width="100%" alt="The nine project scenes side by side, each in its own colours">
+<img src="docs/images/projects.jpg" width="100%" alt="The ten project scenes side by side, each in its own colours">
 
 | # | Project | What it is |
 | :-: | --- | --- |
@@ -70,6 +70,7 @@ There is also a plain, printable [résumé](https://satyam-after-the-fall.vercel
 | 07 | [TaskOrbit](https://github.com/satyamshrivastav955-dotcom/taskorbit) | Role-aware project delivery workspace |
 | 08 | [Student Intelligence](https://github.com/satyamshrivastav955-dotcom/student-performance-prediction-system) | Explainable academic risk analysis |
 | 09 | [WorksThere](https://github.com/satyamshrivastav955-dotcom/worksthere) | Clean-container project checker |
+| 10 | [After the Fall](https://satyam-after-the-fall.vercel.app) | This portfolio, drawn by code |
 
 The scenes are illustrations and say so on the page. Each card shows its strongest evidence together with its limits.
 
@@ -112,7 +113,7 @@ The site is a fully static export with no backend. The HTML is complete on arriv
 | --- | --- | --- |
 | A film should feel hand-drawn and still scroll smoothly | Characters get a new drawing 8 to 30 times a second but move on every frame, as in traditional animation | [`film/stage.ts`](src/components/film/stage.ts) |
 | Painting the film's sets froze the entrance for up to 1.7 s at a time | The page polls a WebGL fence instead of blocking on a pixel readback. Longest block afterwards: about 0.13 s | [`film/film.ts`](src/components/film/film.ts) |
-| Nine live scenes on one page | Only scenes on screen are drawn, and each one hands its pixels back when it leaves | [`live/works.tsx`](src/components/live/works.tsx) |
+| Ten live scenes on one page | Only scenes on screen are drawn, and each one hands its pixels back when it leaves | [`live/works.tsx`](src/components/live/works.tsx) |
 | Glass panels cost frame rate | The blurred backdrop is drawn once and reused. Weaker devices get solid panels | [`film/film-mount.tsx`](src/components/film/film-mount.tsx) |
 | Smooth scrolling often breaks keyboards and links | Only the mouse wheel is smoothed. Touch, keyboard, links and the scroll bar stay native | [`ui/smooth-scroll.tsx`](src/components/ui/smooth-scroll.tsx) |
 | Fiction and facts share a page | They live in separate typed modules, and tests check that every project card carries its `IN-UNIVERSE` label | [`content/`](src/content) |
