@@ -11,7 +11,7 @@ import { footing, gaze, headphones, landed, lantern, leap, Unit } from './unit';
 export interface Act { c: CanvasRenderingContext2D; w: number; h: number; t: number; dt: number; p: number; mouse: { x: number; y: number } | null; el: HTMLElement }
 
 const LAMPS: Record<ProjectId, string> = {
-  argus: '#7fe0a6', callshield: '#ff7486', 'graphql-sentinel': '#c3a6ff', 'hybrid-ai-nids': '#6fbdff', 'nexus-1': '#ffc02e',
+  oculyx: '#7fe0a6', callshield: '#ff7486', 'graphql-sentinel': '#c3a6ff', 'hybrid-ai-nids': '#6fbdff', 'nexus-1': '#ffc02e',
   'face-blockchain': '#cfe9f7', taskorbit: '#ffa24a', 'student-intelligence': '#ff8f6b', worksthere: '#7aa4ff', 'after-the-fall': '#ffe2a8',
 };
 

@@ -1,8 +1,8 @@
 import { footing, gaze, headphones, lantern, paddle, receiver, Unit } from './unit';
 import { brackets, clamp, ease, glow, halo, hash, lerp, line, sans, noise, rgba, smooth, TAU, type Draw } from './kit';
 
-/** ARGUS: a night camera. People walk through; the beam finds them, boxes and poses lock on; one falls and the alert goes out. */
-export function argus(): Draw {
+/** Oculyx: a night camera. People walk through; the beam finds them and boxes lock on; one falls, gets a second look, and the alert goes out. */
+export function nightwatch(): Draw {
   const GREEN = '#7fe0a6';
   const RED = '#ff6b3d';
   const people = Array.from({ length: 8 }, (_, i) => ({ lane: hash(i + 1), speed: (i % 2 ? -1 : 1) * lerp(0.035, 0.07, hash(i + 9)), at: hash(i + 21), seen: 0 }));
@@ -65,23 +65,20 @@ export function argus(): Draw {
       const hot = down > 0.4;
       const color = hot ? RED : GREEN;
       const joints = [head, neck, hip, kneeA, footA, kneeB, footB, elbowA, handA, elbowB, handB];
-      c.strokeStyle = rgba(color, 0.85 * q.seen); c.lineWidth = 1.4;
-      line(c, [head, neck, hip, kneeA, footA]); c.stroke();
-      line(c, [hip, kneeB, footB]); c.stroke();
-      line(c, [handA, elbowA, neck, elbowB, handB]); c.stroke();
-      c.fillStyle = rgba(color, q.seen);
-      joints.forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 2.4, 0, TAU); c.fill(); });
       const xs = joints.map((j) => j[0]);
       const ys = joints.map((j) => j[1]);
       const pad = 12 + (1 - q.seen) * 26;
       const [x0, y0, x1, y1] = [Math.min(...xs) - pad, Math.min(...ys) - pad - 4, Math.max(...xs) + pad, Math.max(...ys) + pad];
+      // Only the outline: Oculyx judges the shape of the box, not the pose.
+      c.fillStyle = rgba(color, 0.07 * q.seen); c.fillRect(x0, y0, x1 - x0, y1 - y0);
+      c.lineWidth = 1; c.strokeStyle = rgba(color, 0.28 * q.seen); c.strokeRect(x0, y0, x1 - x0, y1 - y0);
       c.lineWidth = hot ? 2.4 : 1.6;
-      c.strokeStyle = rgba(color, q.seen);
+      c.fillStyle = c.strokeStyle = rgba(color, q.seen);
       brackets(c, x0, y0, x1 - x0, y1 - y0, 12);
       c.font = sans(12, 500);
       if (hot) { fallen = [x1, y0]; label = [x0, y1]; hurt = { x, foot, H }; } else c.fillText(`PERSON ${String(i + 1).padStart(2, '0')}`, x0, y0 - 8);
     });
-    if (label) { c.font = sans(14, 600); c.fillStyle = RED; c.fillText('FALL DETECTED', label[0], label[1] + 20); }
+    if (label) { c.font = sans(14, 600); c.fillStyle = RED; c.fillText(p < 0.62 ? 'POSSIBLE FALL' : 'FALL CONFIRMED', label[0], label[1] + 20); }
     // He walks his round, gets filed under the wrong heading, and is the first to arrive when somebody falls.
     {
       const S = h * 0.2;
@@ -108,10 +105,11 @@ export function argus(): Draw {
         const known = p > 0.4;
         c.strokeStyle = c.fillStyle = rgba(known ? GREEN : '#ffcf7a', rounds.seen); c.lineWidth = 1.6;
         brackets(c, x - S * 0.42 - pad, foot - S * 1.14 - pad, S * 0.96 + pad * 2, S * 1.2 + pad * 2, 12);
-        c.font = sans(12, 600); c.fillText(known ? 'UNIT K-7' : 'TOASTER?', x - S * 0.42 - pad, foot - S * 1.14 - pad - 8);
+        const name = known ? 'NOT A PERSON' : 'TOASTER?';
+        c.font = sans(12, 600); c.fillText(name, Math.min(x - S * 0.42 - pad, w - c.measureText(name).width - 10), foot - S * 1.14 - pad - 8);
       }
     }
-    // The alert travels to a phone.
+    // Confirmed by the second look: the alert travels to a phone.
     const sent = smooth(0.62, 0.72, p);
     if (fallen && sent > 0) {
       const [fx, fy] = fallen;

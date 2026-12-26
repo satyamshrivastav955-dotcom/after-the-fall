@@ -5,7 +5,7 @@ import { Neck } from '@/components/strings/neck';
 import { InUniverse } from '@/components/ui/in-universe';
 import { SectionHead } from './section-head';
 
-const argus = projects.find((project) => project.id === 'argus');
+const lead = projects.find((project) => project.id === 'oculyx');
 
 /**
  * 02 The Underground: the skills. The machine view (chapter 4) hands off here: the feed loses the Engineer as he
@@ -22,10 +22,10 @@ export function Underground() {
         hint={neck.hint}
         head={<SectionHead id="underground" titleId="underground-title" />}
         bar={<><span>{machineView.record} {'// '}{machineView.recovered}</span> <InUniverse /></>}
-        foot={argus && (
+        foot={lead && (
           <p className="terminal__foot">
             {machineView.realLead}{' '}
-            <a href={`#system-${argus.id}`}>{argus.name}<span className="terminal__sub"> · {argus.subtitle}</span> <span aria-hidden="true">→</span></a>
+            <a href={`#system-${lead.id}`}>{lead.name}<span className="terminal__sub"> · {lead.subtitle}</span> <span aria-hidden="true">→</span></a>
           </p>
         )}
       />

@@ -45,7 +45,7 @@ Three rules hold it together:
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/02-underground.jpg" alt="The Underground: skills as notes on a 3D guitar neck, with K-7 balancing on a string"><br><b>02 · The Underground</b><br>Skills as notes on a 3D guitar neck. Scroll to play, move the mouse to strum.</td>
-    <td width="50%"><img src="docs/images/03-forge.jpg" alt="The Forge: the ARGUS project with detection boxes around walking figures and K-7"><br><b>03 · The Forge</b><br>Ten projects, each with its own world, scene and evidence.</td>
+    <td width="50%"><img src="docs/images/03-forge.jpg" alt="The Forge: the Oculyx project with boxes around walking figures and K-7 beside somebody who fell"><br><b>03 · The Forge</b><br>Ten projects, each with its own world, scene and evidence.</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/04-archive.jpg" alt="The Archive: hackathon wins as printed posters"><br><b>04 · The Archive</b><br>Hackathon wins as posters, papers as records, GitHub activity as a skyline.</td>
@@ -61,7 +61,7 @@ There is also a plain, printable [résumé](https://satyam-after-the-fall.vercel
 
 | # | Project | What it is |
 | :-: | --- | --- |
-| 01 | [ARGUS](https://github.com/satyamshrivastav955-dotcom/ai-surveillance) | Offline AI video intelligence |
+| 01 | [Oculyx](https://github.com/satyamshrivastav955-dotcom/oculyx) ([demo](https://satyamshrivastav955-dotcom.github.io/oculyx/)) | Private fall monitor on your own computer, experimental |
 | 02 | [CallShield](https://github.com/satyamshrivastav955-dotcom/call-shield) | Multimodal scam and impersonation defense |
 | 03 | [GraphQL-Sentinel](https://github.com/satyamshrivastav955-dotcom/graphql-demand-control-gateway) | GraphQL demand-control security gateway |
 | 04 | [Hybrid AI NIDS](https://github.com/satyamshrivastav955-dotcom/hybrid-ai-nids) | Network intrusion detection and adaptive SOC |

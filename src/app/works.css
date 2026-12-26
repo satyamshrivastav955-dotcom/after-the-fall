@@ -1,7 +1,7 @@
 /* 03 The Forge: the index, the plain project grid, and the full-screen project chapters (components/live/works.tsx). */
 
 /* One world per project. */
-[data-world='argus'] { --bg: #05110c; --fg: #dcf6e6; --acc: #7fe0a6; }
+[data-world='oculyx'] { --bg: #05110c; --fg: #dcf6e6; --acc: #7fe0a6; }
 [data-world='callshield'] { --bg: #17060c; --fg: #ffecee; --acc: #ff8291; }
 [data-world='graphql-sentinel'] { --bg: #1b0c38; --fg: #f1e9ff; --acc: #cdb8ff; }
 [data-world='hybrid-ai-nids'] { --bg: #04142d; --fg: #e6f2ff; --acc: #6fbdff; }

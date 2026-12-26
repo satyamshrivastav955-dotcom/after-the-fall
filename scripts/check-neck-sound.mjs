@@ -24,7 +24,7 @@ try {
   console.log('neck, scrolling ', JSON.stringify(await decks()));
   await page.waitForTimeout(2500);
   console.log('neck, let go    ', JSON.stringify(await decks()));
-  await to('#system-argus', 0.2);
+  await to('#system-oculyx', 0.2);
   await page.waitForTimeout(3000);
   console.log('projects        ', JSON.stringify(await decks()));
   await to('#horizon', 0);

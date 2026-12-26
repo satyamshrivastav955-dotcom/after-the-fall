@@ -66,7 +66,7 @@ It is one long scrolling page, presented as five locations, plus a few separate 
 - Ensemble machine learning for semantic query threat detection in GraphQL APIs (IET Conference Proceedings, 2026, with DOI).
 
 **Projects (10 equal cards).** Each card has the real name, an IN-UNIVERSE codename, a summary, the stack, a proof line and its limitations.
-1. **ARGUS:** offline AI video intelligence for the edge. Detection, tracking, pose-based events and a vision-language model, quantized for local hardware.
+1. **Oculyx:** a private fall monitor on your own computer. A small detector and a rule notice possible falls, and a 4-bit vision-language model takes a second look before the alert. In its hardest test it found 46% of the falls with a false alarm in 2% of the other clips. *(Grew out of ARGUS and two other experiments, and replaces them.)*
 2. **CallShield:** multimodal scam and impersonation defence. Voice, video and message signals feed an explainable risk workflow. *(Its details are being reconciled with its latest README.)*
 3. **GraphQL-Sentinel:** an open-source GraphQL security gateway. It parses each query, scores the risk with rules plus ML, and decides ALLOW / THROTTLE / BLOCK with an audit trail. Two papers are linked to it.
 4. **Hybrid AI NIDS:** network intrusion detection combining supervised, anomaly and LSTM models, with a SOC dashboard and drift monitoring. A research implementation.
@@ -92,7 +92,7 @@ It is one long scrolling page, presented as five locations, plus a few separate 
 - **Availability line** (for example "open to ML / backend internships from …"): not set.
 - **Résumé PDF download:** not linked yet.
 - **Project media** (screenshots, demo videos): removed until I add the real files.
-- **Project deep-dives:** planned dossier pages for ARGUS, GraphQL-Sentinel and Hybrid AI NIDS, plus architecture diagrams for all ten projects.
+- **Project deep-dives:** planned dossier pages for Oculyx, GraphQL-Sentinel and Hybrid AI NIDS, plus architecture diagrams for all ten projects.
 - **3D scenes for the other four locations:**
   - The Underground (terminals, workbenches)
   - The Forge (industrial workshop)

@@ -29,6 +29,8 @@ interface Stage {
 
 /** How far a chapter is pinned, in viewport heights, before its facts come in on the glass sheet. */
 const SHEET_AT = 0.26;
+/** Where chapters are pinned: the same condition as in works.css. A card's height does not tell, long ones are tall on a phone too. */
+const PINNED = '(min-width: 960px) and (min-height: 600px)';
 
 const boxOf = (left: number, top: number, w: number, h: number): Box => ({ cx: left + w / 2, cy: top + h / 2, r: Math.max(20, Math.min(w / 2.3, h / 2.1)) });
 
@@ -78,11 +80,13 @@ export function Works({ children }: { children: ReactNode }) {
     let last = 0;
     let t = 0;
     let gone = false;
+    const wide = window.matchMedia(PINNED);
 
     const paint = (s: Stage, dt: number, vh: number) => {
       const rect = s.article.getBoundingClientRect();
-      const pinned = rect.height > vh * 1.6;
-      const hold = pinned ? Math.max(1, rect.height - 2 * vh) : rect.height * 0.45;
+      const pinned = wide.matches;
+      // Not pinned, the picture scrolls away with its card: its scene is over while most of it is still in view.
+      const hold = pinned ? Math.max(1, rect.height - 2 * vh) : s.canvas.clientHeight * 0.3;
       const p = Math.min(1, Math.max(0, (vh * 0.5 - rect.top) / (vh * 0.5 + hold)));
       if (rect.top < vh * 0.55) s.stage.dataset.in = 'true';
       // How far the next chapter has come up over this one.

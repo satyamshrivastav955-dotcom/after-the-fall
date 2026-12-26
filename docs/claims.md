@@ -19,7 +19,7 @@ Paths are relative to `C:\Users\satya\` unless they start with `src/`.
 | CGPA 8.62 / 10 | Dead City, résumé | same | user-supplied | none |
 | Hero role line "Computer Engineering · Software Developer · AI Systems" | Opening | `src/content/profile.ts` (`roleLine`), re-exported as `signal.role` | user-supplied (wording from the plan) | "Computer Engineering", never "Computer Science" |
 | Based in Pune, Maharashtra, India | Dead City, résumé, vCard | `src/content/profile.ts` | user-supplied | none |
-| Winner, Coimbatore Innovation Hackathon 2026 (with ARGUS) | Archive, ARGUS card, résumé | `src/content/profile.ts` ← PORTFOLIO; `PROJECTS\cih certificate.jpg` exists | user-supplied (certificate file present, not inspected) | none |
+| Winner, Coimbatore Innovation Hackathon 2026 (with ARGUS) | Archive, résumé | `src/content/profile.ts` ← PORTFOLIO; `PROJECTS\cih certificate.jpg` exists | user-supplied (certificate file present, not inspected) | none |
 | Winner, 1st rank, NewGen AI track, IKIGAI 2026, Indore (with antAI) | Archive, résumé | `src/content/profile.ts` ← PORTFOLIO; `PROJECTS\ikigai certificate.jpg` exists | user-supplied (certificate file present, not inspected) | none |
 | Email, GitHub, LinkedIn, LeetCode handles | Horizon, nav, footer, résumé, vCard, JSON-LD | `src/content/profile.ts`, `src/content/handles.json` | user-supplied | none |
 
@@ -45,7 +45,12 @@ The Forge card shows each project's **proof line** (`project.proof`) with its ki
 
 | Project | Claim on the card (proof line, condensed) | Source | Status | Hedge |
 |---|---|---|---|---|
-| ARGUS | Won the Coimbatore Innovation Hackathon 2026; repo documents detection, tracking, pose analysis, event logging, offline alerts | `src/content/projects.ts` ← PORTFOLIO catalog; repo `PROJECTS\ai-surveillance` | ported (catalog) + user-supplied (win) | "documents"; VLM study marked as a separate module, integration not asserted |
+| Oculyx | Hardest test, new people and steep cameras: 123 of 266 falls found (46%), false alarm in 18 of 950 other clips (2%); the rules were fixed before it ran, and it ran once | github.com/satyamshrivastav955-dotcom/oculyx at `b7dffa4`: `README.md`, `BENCHMARKS.md` (the third test) | repository-reported (read 2026-12-26) | The 46% is always shown with the 2%; "Recorded, acted clips only; not yet tried on a live webcam or in a real home" |
+| Oculyx | The vision model silenced 73 of the rule's 91 false alarms, and 13 of 136 real falls with them | `BENCHMARKS.md` | repository-reported | both halves are always shown together |
+| Oculyx | On an RTX 4050 laptop (6 GB): 10 pictures a second, about 4 seconds from the start of a fall to the alert, 3.5 GB of graphics memory | `README.md`, `BENCHMARKS.md` | repository-reported | "about"; one laptop. The repository also reports 9 pictures a second while it checks a fall, and leaves out the way over the internet to a phone |
+| Oculyx | RF-DETR Nano, IoU tracker and fall rule, incident stored in SQLite, Qwen3-VL-2B in 4 bits, dashboard, phone alert, answers from stored facts; no cloud, no telemetry, no face recognition | `README.md`, `docs/ARCHITECTURE.md` | repository-reported | Never called accurate, production-ready, medical or a safety device |
+| Oculyx | Repository and live demo | both addresses, opened 2026-12-26 | verified-here | none |
+| Oculyx | Grew out of ARGUS (`ai-surveillance`, now private) and two other experiments | `README.md`, "Where it comes from" | repository-reported | The Coimbatore hackathon was won with ARGUS and is never given as evidence for Oculyx |
 | CallShield | Collaborative multi-client prototype | PORTFOLIO catalog | ported (catalog) | "No latency or detection-rate figure is presented as an independently validated benchmark." **See open question below.** |
 | GraphQL-Sentinel | On a self-authored 990-operation held-out corpus, with the schema loaded: 100% of attacks stopped, 0% of heavy-but-legitimate queries blocked | `PROJECTS\GraphQL-Sentinel\BENCHMARKS.md` (run 2026-11-03), `README.md` | repository-reported (read here 2026-12-20) | "Repository-reported … Not a general guarantee." Evidence also states: CI 99–100, 47% heavy-legit blocked with shipped defaults and no schema, ML model added no measurable gain, slowest system measured (~107–134 req/s), self-authored corpus |
 | GraphQL-Sentinel | `python -m pytest` → 199 passed; Docker Compose stack verified in GitHub Actions CI | `BENCHMARKS.md`, `README.md` | repository-reported | "Reported by the repository; not re-run for this portfolio." |
@@ -68,7 +73,7 @@ The Forge card shows each project's **proof line** (`project.proof`) with its ki
 | After the Fall | Longest block after the first three seconds: 1.7 s before, about 0.13 s after | `docs/performance.md` | measured here on one laptop | "about" |
 | After the Fall | Complete content without JavaScript, WebGL or motion; static export without a backend, analytics or cookies; no video in the film, city or scenes | the exported `out/`; the no-JavaScript and reduced-motion tests | verified-here | none |
 | After the Fall | No repository link on the card or résumé | the repository is private | verified-here | set `repository` in `projects.ts` once it is public |
-| All other repo links | `ai-surveillance`, `hybrid-ai-nids`, `language-to-action-robot-agent`, `face-blockchain-verification`, `taskorbit`, `student-performance-prediction-system` | `git remote` of the matching `PROJECTS\*` folder | verified-here (local remote config; public visibility not checked) | none |
+| All other repo links | `hybrid-ai-nids`, `language-to-action-robot-agent`, `face-blockchain-verification`, `taskorbit`, `student-performance-prediction-system` | `git remote` of the matching `PROJECTS\*` folder | verified-here (local remote config; public visibility not checked) | none |
 
 ## Drawings that carry data
 

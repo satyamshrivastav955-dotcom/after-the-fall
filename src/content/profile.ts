@@ -44,7 +44,7 @@ export const profile: Profile = {
     },
   ],
   achievements: [
-    { title: 'Winner, Coimbatore Innovation Hackathon 2026', organization: 'Coimbatore Innovation Hackathon', period: '2026', description: 'Won with ARGUS, the offline AI video-intelligence system.' },
+    { title: 'Winner, Coimbatore Innovation Hackathon 2026', organization: 'Coimbatore Innovation Hackathon', period: '2026', description: 'Won with ARGUS, the project Oculyx grew out of.' },
     { title: 'Winner, 1st rank in the NewGen AI track', organization: 'IKIGAI 2026, Indore', period: '2026', description: 'First rank with antAI, a real-time scam and voice-clone detection app.' },
   ],
   // REPLACE_ME: add `certifications: [{ title, issuer, issued: 'YYYY-MM', credentialUrl }]` when you have them. Hidden while empty.

@@ -37,9 +37,9 @@ export const guitarLayers: GuitarLayer[] = [
     fact: `The languages I write in: ${list(languages.items)}.`,
   },
   {
-    id: 'pickups', part: 'Pickups', ...project('argus'),
+    id: 'pickups', part: 'Pickups', ...project('oculyx'),
     role: 'They turn movement into a signal.',
-    fact: 'ARGUS detects, tracks and reads pose in local video, then sends selected events to a nearby Android device.',
+    fact: 'Oculyx follows people in a camera picture, notices when somebody seems to fall and looks twice before it raises the alarm.',
   },
   {
     id: 'guard', part: 'Pickguard', ...project('graphql-sentinel'),

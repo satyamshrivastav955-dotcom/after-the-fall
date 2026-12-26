@@ -144,7 +144,7 @@ export type LocationId = (typeof locations)[number]['id'];
  * the real name, the real description and the real evidence. K-7 acts it out in the scene above (live/scenes-*.ts).
  */
 export const campLog: Record<string, string> = {
-  argus: 'Kept the night watch. Filed K-7 under toasters, once.',
+  oculyx: 'Kept the night watch. Filed K-7 under toasters, once.',
   callshield: 'Took a call from someone who was definitely a human. Hung up.',
   'graphql-sentinel': 'A robot asked for one thing. The rest was hiding inside it.',
   'hybrid-ai-nids': 'Something was crawling in the cables. Now it has a name.',

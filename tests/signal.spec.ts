@@ -59,7 +59,7 @@ test('the reveal card names the real person, marks the fiction and points to the
   await expect(card.locator('a[href="#dead-city"]')).toHaveCount(1);
 });
 
-test('the Underground readout is marked IN-UNIVERSE, lists every real skill group and links to ARGUS', async ({ page }) => {
+test('the Underground readout is marked IN-UNIVERSE, lists every real skill group and links to Oculyx', async ({ page }) => {
   await page.goto('/');
   const readout = page.locator('#underground .terminal--vision');
   await expect(readout).toContainText(machineView.record);
@@ -67,10 +67,10 @@ test('the Underground readout is marked IN-UNIVERSE, lists every real skill grou
   for (const group of profile.skillGroups) {
     await expect(readout.locator(`#skills-${group.id}`)).toContainText(group.name);
   }
-  const argus = projects.find((project) => project.id === 'argus');
-  expect(argus).toBeTruthy();
-  await expect(readout.locator(`a[href="#system-${argus!.id}"]`)).toContainText(argus!.name);
-  await expect(page.locator(`#system-${argus!.id}`)).toHaveCount(1);
+  const oculyx = projects.find((project) => project.id === 'oculyx');
+  expect(oculyx).toBeTruthy();
+  await expect(readout.locator(`a[href="#system-${oculyx!.id}"]`)).toContainText(oculyx!.name);
+  await expect(page.locator(`#system-${oculyx!.id}`)).toHaveCount(1);
 });
 
 test('the film draws without WebGL and stays out of the accessibility tree', async ({ page }) => {
